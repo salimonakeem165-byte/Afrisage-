@@ -2,183 +2,242 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#111111">
-<title>Read Book | AfriSage</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read on AfriSage</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f7f5ef;color:#222;font-family:Arial,sans-serif;line-height:1.6}
-header{background:#111;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-.logo{font-size:25px;font-weight:bold;color:#d5ad55;text-decoration:none}
-nav{display:flex;gap:16px;flex-wrap:wrap}
-nav a{color:white;text-decoration:none}
-main{max-width:950px;margin:35px auto;padding:20px}
-.book{display:grid;grid-template-columns:210px 1fr;gap:28px;background:white;padding:25px;border-radius:10px}
-.cover{width:100%;max-height:300px;object-fit:contain;background:#eee;border-radius:6px}
-h1{margin-top:0}
-.label{color:#98742c;font-weight:bold}
-.preview{background:white;margin-top:25px;padding:25px;border-radius:10px}
-.preview-image{display:block;max-width:100%;max-height:1000px;margin:20px auto;border:1px solid #ddd}
-.notice{background:#fff3d8;padding:15px;border-radius:7px;margin-top:18px}
-button{background:#b58b37;color:white;border:0;padding:13px 20px;border-radius:6px;font-weight:bold}
-footer{text-align:center;padding:25px;color:#777}
-@media(max-width:600px){.book{grid-template-columns:1fr}.cover{max-width:200px}}
+body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif}
+header{background:#080808;border-bottom:2px solid #d5a63e;padding:20px;text-align:center}
+header h1{margin:0;color:#d5a63e}
+nav{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:14px}
+nav a{color:#e2c77f;text-decoration:none}
+main{max-width:850px;margin:25px auto;padding:15px}
+.card{background:#1c1c1c;border-radius:14px;padding:22px;margin-bottom:20px}
+.book{display:grid;grid-template-columns:180px 1fr;gap:22px}
+.cover{width:100%;border-radius:9px;object-fit:cover;max-height:260px}
+h2,h3{color:#e2c77f}
+p{line-height:1.7}
+.small{color:#bbb;font-size:14px}
+button{background:#d5a63e;color:#111;border:0;border-radius:8px;padding:14px 18px;font-weight:bold;font-size:16px;min-height:48px}
+button:disabled{opacity:.5}
+input{width:100%;padding:14px;margin:8px 0 14px;border-radius:8px;border:1px solid #555;background:#292929;color:#fff;font-size:16px}
+.preview{width:100%;max-width:600px;display:block;margin:15px auto;border-radius:8px}
+.notice{background:#292929;padding:16px;border-left:4px solid #d5a63e;border-radius:7px}
+.progress{height:9px;background:#444;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;width:0;background:#d5a63e}
+.row{display:flex;gap:10px;margin-top:15px}
+.row button{flex:1}
+[hidden]{display:none!important}
+@media(max-width:560px){.book{grid-template-columns:1fr}.cover{max-width:190px}.row{flex-direction:column}}
 </style>
 </head>
-
 <body>
 
 <header>
-<a href="index.html" class="logo">AfriSage</a>
+<h1>AfriSage</h1>
+<p>Where Stories Live, Knowledge Travels.</p>
 <nav>
 <a href="index.html">Home</a>
 <a href="books.html">Bookstore</a>
+<a href="Authors.html">Authors</a>
 <a href="account.html">Account</a>
 </nav>
 </header>
 
 <main>
 
-<div id="status" class="notice">Loading book...</div>
-
-<section id="bookDetails" class="book" hidden>
-<div>
+<section class="card" id="bookCard">
+<p id="status">Loading book...</p>
+<div id="bookDetails" hidden>
+<div class="book">
 <img id="cover" class="cover" alt="Book cover">
-</div>
-
 <div>
-<p class="label">AFRISAGE BOOKSTORE</p>
-<h1 id="title"></h1>
-<p id="author"></p>
+<h2 id="bookTitle"></h2>
+<p id="authorName" class="small"></p>
 <p id="description"></p>
-<p><strong>Copyright protected</strong></p>
-<p>Purchasing reading access does not transfer copyright ownership.</p>
+<p class="small">AfriSage digital edition</p>
+</div>
+</div>
 </div>
 </section>
 
-<section id="preview" class="preview" hidden>
-<h2>Free First-Page Preview</h2>
+<section class="card" id="previewCard" hidden>
+<h2>Read the First Page</h2>
+<p class="small">Enjoy the free preview before unlocking the complete book.</p>
+<img id="previewImage" class="preview" alt="First page book preview">
+</section>
 
-<p id="previewText">Loading preview...</p>
-
-<img id="previewImage" class="preview-image"
-alt="Free first-page book preview" hidden>
-
+<section class="card" id="readerCard">
+<h2>Your Reading Room</h2>
 <div class="notice">
-<strong>Enjoyed the preview?</strong>
-<p>The complete book will be available after purchase. Downloads are subject to the author's permission.</p>
+<p><strong>The complete book is protected.</strong></p>
+<p>Full chapter reading will become available after your purchase has been verified by AfriSage.</p>
+</div>
+<p id="accessMessage" class="small">Purchase access is being prepared.</p>
+<button type="button" disabled>Unlock Full Book — Coming Soon</button>
+</section>
+
+<section class="card">
+<h2>Reader Account</h2>
+<p class="small">Sign in to your AfriSage account. Your account will be used for your bookshelf and reading progress.</p>
+
+<div id="loginArea">
+<label>Email address</label>
+<input id="email" type="email" autocomplete="username" placeholder="Your email">
+
+<label>Password</label>
+<input id="password" type="password" autocomplete="current-password" placeholder="Your password">
+
+<button type="button" id="loginBtn">Sign In</button>
 </div>
 
-<button disabled>Full-book purchase coming soon</button>
+<div id="signedArea" hidden>
+<p id="signedText" class="small"></p>
+<button type="button" id="logoutBtn">Sign Out</button>
+</div>
+
+<p id="loginMessage" class="small" role="status" aria-live="polite"></p>
 </section>
 
 </main>
 
-<footer>
-AfriSage — Where Stories Live, Knowledge Travels.
-</footer>
-
 <script>
-const SUPABASE_URL = "https://hwepbiptkyyclolujwss.supabase.co";
-const SUPABASE_KEY = "sb_publishable_r224RF354eCJGM0qs_bJ5g_t084YO8_";
+(function(){
+"use strict";
 
-const db = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
+const SUPABASE_URL="https://hwepbiptkyyclolujwss.supabase.co";
+const SUPABASE_KEY="sb_publishable_r224RF354eCJGM0qs_bJ5g_t084YO8_";
 
-const statusBox = document.getElementById("status");
-const details = document.getElementById("bookDetails");
-const preview = document.getElementById("preview");
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const bookId=params.get("id");
 
-function showError(message){
-statusBox.hidden = false;
-statusBox.textContent = message;
+let db=null;
+let currentUser=null;
+
+function message(text){
+ $("status").textContent=text;
 }
 
 async function loadBook(){
+ if(!bookId){
+  message("No book was selected. Please return to the Bookstore.");
+  return;
+ }
 
-const bookId = new URLSearchParams(location.search).get("id");
+ try{
+  const {data:book,error}=await db.from("books")
+   .select("id,title,description,cover_path,preview_path,author_id,status")
+   .eq("id",bookId)
+   .eq("status","published")
+   .single();
 
-if(!bookId){
-showError("No book was selected. Please return to the Bookstore.");
-return;
+  if(error)throw error;
+  if(!book)throw new Error("This book is not currently available.");
+
+  $("bookTitle").textContent=book.title;
+  $("description").textContent=book.description||"No description available.";
+
+  if(book.cover_path){
+   $("cover").src=db.storage.from("book-covers").getPublicUrl(book.cover_path).data.publicUrl;
+  }else{
+   $("cover").hidden=true;
+  }
+
+  const {data:profile}=await db.from("profiles")
+   .select("full_name")
+   .eq("id",book.author_id)
+   .maybeSingle();
+
+  $("authorName").textContent="By "+(profile?.full_name||"AfriSage Author");
+
+  if(book.preview_path){
+   $("previewImage").src=db.storage.from("book-covers").getPublicUrl(book.preview_path).data.publicUrl;
+   $("previewCard").hidden=false;
+  }
+
+  $("bookDetails").hidden=false;
+  message("Book loaded successfully.");
+
+ }catch(e){
+  message("Unable to load this book: "+e.message);
+ }
 }
 
-const {data:book,error} = await db
-.from("books")
-.select("id,title,description,cover_path,preview_path,author_id,status")
-.eq("id",bookId)
-.eq("status","published")
-.single();
+async function checkSession(){
+ const {data,error}=await db.auth.getSession();
+ if(error)throw error;
 
-if(error || !book){
-showError("We could not find this published book. Please return to the Bookstore.");
-return;
+ if(data.session){
+  currentUser=data.session.user;
+  showSignedIn();
+ }
 }
 
-document.getElementById("title").textContent =
-book.title || "Untitled Book";
-
-document.getElementById("description").textContent =
-book.description || "No description available.";
-
-const cover = document.getElementById("cover");
-
-if(book.cover_path){
-const {data} = db.storage
-.from("book-covers")
-.getPublicUrl(book.cover_path);
-
-cover.src = data.publicUrl;
-}else{
-cover.hidden = true;
+function showSignedIn(){
+ $("loginArea").hidden=true;
+ $("signedArea").hidden=false;
+ $("signedText").textContent="Signed in as "+currentUser.email;
+ $("loginMessage").textContent="Your AfriSage reader account is active.";
 }
 
-const {data:author} = await db
-.from("profiles")
-.select("full_name")
-.eq("id",book.author_id)
-.maybeSingle();
+async function login(){
+ const email=$("email").value.trim();
+ const password=$("password").value;
 
-document.getElementById("author").textContent =
-"By " + (author?.full_name || "AfriSage Author");
+ if(!email||!password){
+  $("loginMessage").textContent="Enter your email and password.";
+  return;
+ }
 
-const previewImage = document.getElementById("previewImage");
-const previewText = document.getElementById("previewText");
+ $("loginBtn").disabled=true;
+ $("loginMessage").textContent="Signing in...";
 
-if(book.preview_path){
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error)throw error;
 
-const {data:previewData} = db.storage
-.from("book-covers")
-.getPublicUrl(book.preview_path);
+  currentUser=data.user;
+  showSignedIn();
 
-previewImage.src = previewData.publicUrl;
-previewImage.hidden = false;
-previewText.textContent =
-"This is the free first-page preview provided by the author.";
-
-previewImage.onerror = ()=>{
-previewImage.hidden = true;
-previewText.textContent =
-"The preview image could not be displayed.";
-};
-
-}else{
-previewText.textContent =
-"The author has not uploaded a free first-page preview yet.";
+ }catch(e){
+  $("loginMessage").textContent="Sign-in failed: "+e.message;
+ }finally{
+  $("loginBtn").disabled=false;
+ }
 }
 
-statusBox.hidden = true;
-details.hidden = false;
-preview.hidden = false;
+async function logout(){
+ const {error}=await db.auth.signOut();
+
+ if(error){
+  $("loginMessage").textContent=error.message;
+  return;
+ }
+
+ currentUser=null;
+ $("loginArea").hidden=false;
+ $("signedArea").hidden=true;
+ $("loginMessage").textContent="You have signed out.";
 }
 
-loadBook();
+async function start(){
+ try{
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  await loadBook();
+  await checkSession();
+ }catch(e){
+  message("Connection problem: "+e.message);
+ }
+}
+
+$("loginBtn").addEventListener("click",login);
+$("logoutBtn").addEventListener("click",logout);
+
+start();
+})();
 </script>
 
 </body>
-</html>
+  </html>
