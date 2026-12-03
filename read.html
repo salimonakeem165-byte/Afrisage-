@@ -7,378 +7,505 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#111;color:#f5f5f5;font-family:Arial,sans-serif;line-height:1.7}
-header{padding:20px 5%;background:#191919;border-bottom:2px solid #d5ad48}
-header a{color:#e6c56c;text-decoration:none;margin-right:16px}
-main{max-width:900px;margin:25px auto;padding:18px}
-.panel{background:#1d1d1d;padding:24px;margin-bottom:22px;border-radius:15px}
-h1,h2,h3{color:#e6c56c}
-button{background:#d5ad48;color:#171717;border:0;padding:13px 20px;border-radius:9px;font-weight:bold;cursor:pointer;margin:5px}
-button:disabled{opacity:.4}
-input{display:block;width:100%;padding:13px;margin:10px 0;border-radius:8px;border:1px solid #aaa;font-size:16px}
-.cover{max-width:180px;max-height:260px;object-fit:contain}
-.preview{display:block;max-width:100%;height:auto;margin:15px auto;border-radius:8px}
-#chapterText{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px;line-height:2}
-.notice{background:#292929;border-left:5px solid #d5ad48;padding:18px;border-radius:10px}
-.muted{color:#bbb}
-[hidden]{display:none!important}
+:root {
+  --gold: #d6ad55;
+  --dark: #111;
+  --panel: #1b1b1b;
+  --muted: #aaa;
+  --white: #f5f1e8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #101010;
+  color: var(--white);
+  font-family: Georgia, serif;
+}
+header {
+  background: #080808;
+  border-bottom: 1px solid #393024;
+  padding: 16px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.logo {
+  color: var(--gold);
+  font-size: 24px;
+  font-weight: bold;
+}
+nav a, nav button {
+  color: var(--white);
+  background: none;
+  border: 0;
+  margin-left: 12px;
+  text-decoration: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+button {
+  cursor: pointer;
+}
+main {
+  width: min(1100px, 94%);
+  margin: 30px auto;
+}
+.book-header {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  background: var(--panel);
+  padding: 22px;
+  border-radius: 12px;
+  flex-wrap: wrap;
+}
+.cover {
+  width: 145px;
+  height: 205px;
+  object-fit: cover;
+  border-radius: 7px;
+  background: #292929;
+}
+.book-info { flex: 1; min-width: 220px; }
+h1, h2 { color: var(--gold); }
+.muted { color: var(--muted); line-height: 1.7; }
+.notice {
+  margin: 20px 0;
+  padding: 15px;
+  border-radius: 8px;
+  background: #20251d;
+  border: 1px solid #526343;
+  color: #d9efc9;
+}
+.error {
+  background: #321b1b;
+  border-color: #8c4444;
+  color: #ffdada;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 22px;
+  margin-top: 25px;
+}
+.panel {
+  background: var(--panel);
+  border-radius: 10px;
+  padding: 18px;
+}
+.chapter-list button {
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+  margin: 4px 0;
+  background: #292929;
+  color: var(--white);
+  border: 1px solid #383838;
+  border-radius: 6px;
+}
+.chapter-list button.active {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.reader {
+  background: #f8f3e8;
+  color: #26221c;
+  padding: clamp(20px, 5vw, 55px);
+  border-radius: 10px;
+  min-height: 350px;
+}
+.reader h2 {
+  color: #8a6421;
+  text-align: center;
+  margin-bottom: 30px;
+}
+#chapterContent {
+  white-space: pre-wrap;
+  font-size: 19px;
+  line-height: 1.95;
+  overflow-wrap: anywhere;
+}
+.reader-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 25px;
+  flex-wrap: wrap;
+}
+.gold-btn {
+  background: var(--gold);
+  color: #17120a;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 6px;
+  font-weight: bold;
+}
+.gold-btn:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+.secondary-btn {
+  background: #333;
+  color: white;
+  padding: 12px 18px;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+.preview {
+  margin-top: 22px;
+  text-align: center;
+}
+.preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 650px;
+  object-fit: contain;
+  margin: 15px auto;
+  border-radius: 5px;
+}
+footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 30px 10px;
+}
+@media(max-width:750px) {
+  .layout { grid-template-columns: 1fr; }
+  .cover { width: 115px; height: 165px; }
+  #chapterContent { font-size: 17px; }
+  nav a, nav button { margin-left: 5px; }
+}
 </style>
 </head>
 
 <body>
+
 <header>
-  <a href="index.html">Home</a>
-  <a href="books.html">Bookstore</a>
-  <a href="Authors.html">Author Centre</a>
-  <a href="account.html">Account</a>
+  <div class="logo">AfriSage</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="books.html">Bookstore</a>
+    <a href="Authors.html">Authors</a>
+    <a href="account.html">Account</a>
+    <button id="signOutBtn" type="button" hidden>Sign out</button>
+  </nav>
 </header>
 
 <main>
-  <section class="panel">
-    <h1>AfriSage Reading Room</h1>
-    <div id="bookDetails">Loading book...</div>
-    <p id="accessMessage" class="muted">Checking reading access...</p>
+  <div id="statusMessage" class="notice">Opening your Reading Room...</div>
+
+  <section id="bookHeader" class="book-header" hidden>
+    <img id="bookCover" class="cover" alt="Book cover">
+    <div class="book-info">
+      <h1 id="bookTitle"></h1>
+      <p id="bookDescription" class="muted"></p>
+      <p id="accessLabel" class="muted"></p>
+    </div>
   </section>
 
-  <section class="panel" id="loginPanel" hidden>
-    <h2>Reader Account</h2>
-    <p>Sign in to your AfriSage account.</p>
-    <input id="email" type="email" placeholder="Email address">
-    <input id="password" type="password" placeholder="Password">
-    <button id="loginButton" type="button">Sign In</button>
-    <p id="loginMessage" class="muted"></p>
+  <section id="previewSection" class="preview" hidden>
+    <h2>Free First-Page Preview</h2>
+    <img id="previewImage" alt="First-page book preview">
   </section>
 
-  <section class="panel" id="readingPanel" hidden>
-    <h2 id="chapterHeading">Chapter</h2>
-    <p id="chapterText"></p>
-    <p id="progress" class="muted"></p>
-    <button id="previousButton" type="button">Previous Chapter</button>
-    <button id="nextButton" type="button">Next Chapter</button>
+  <section id="readingArea" hidden>
+    <div class="layout">
+      <aside class="panel">
+        <h2>Contents</h2>
+        <p class="muted">Choose a chapter to begin reading.</p>
+        <div id="chapterList" class="chapter-list"></div>
+        <p id="progressText" class="muted"></p>
+      </aside>
+
+      <section class="reader">
+        <h2 id="chapterTitle">Select a chapter</h2>
+        <div id="chapterContent"></div>
+
+        <div class="reader-controls">
+          <button id="previousBtn" class="secondary-btn" type="button">
+            ← Previous
+          </button>
+          <button id="nextBtn" class="gold-btn" type="button">
+            Next Chapter →
+          </button>
+        </div>
+      </section>
+    </div>
   </section>
 
-  <section class="panel" id="accountPanel" hidden>
-    <h2>Reader Account</h2>
-    <p id="signedInAs" class="muted"></p>
-    <button id="logoutButton" type="button">Sign Out</button>
+  <section id="lockedSection" class="notice error" hidden>
+    <h2>Full Book Locked</h2>
+    <p>
+      You can read the free preview. To access the complete book,
+      sign in and purchase reading access.
+    </p>
+    <a href="account.html" style="color:#ffd27b">Sign in to AfriSage</a>
   </section>
 </main>
+
+<footer>
+  AfriSage — Where Stories Live, Knowledge Travels.
+  <br>Respect authors. Respect copyright.
+</footer>
 
 <script>
 const SUPABASE_URL = "https://hwepbiptkyyclolujwss.supabase.co";
 const SUPABASE_KEY = "sb_publishable_r224RF354eCJGM0qs_bJ5g_t084YO8_";
 
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const $ = id => document.getElementById(id);
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams(window.location.search);
 const bookId = params.get("id");
 
-let currentUser = null;
 let currentBook = null;
+let currentUser = null;
 let chapters = [];
-let chapterIndex = 0;
+let currentIndex = 0;
+let checkingAccess = false;
 
-function say(id,text){
-  $(id).textContent = text;
+const $ = id => document.getElementById(id);
+
+function message(text, error = false) {
+  $("statusMessage").textContent = text;
+  $("statusMessage").className = error ? "notice error" : "notice";
+  $("statusMessage").hidden = false;
 }
 
-function show(id,visible){
-  $(id).hidden = !visible;
+function publicCoverUrl(path) {
+  if (!path) return "";
+  if (path.startsWith("http")) return path;
+
+  const { data } = db.storage
+    .from("book-covers")
+    .getPublicUrl(path);
+
+  return data.publicUrl;
 }
 
-function escapeHtml(value){
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[c]);
-}
-
-function publicCover(path){
-  if(!path) return "";
-  return db.storage.from("book-covers").getPublicUrl(path).data.publicUrl;
-}
-
-async function loadBook(){
-  if(!bookId){
-    say("bookDetails","No book was selected. Return to the Bookstore and choose a book.");
-    say("accessMessage","Missing book ID.");
+async function loadBook() {
+  if (!bookId) {
+    message("No book was selected. Please open a book from the Bookstore.", true);
     return;
   }
 
-  const {data,error} = await db
+  const { data, error } = await db
     .from("books")
     .select("id,title,description,cover_path,preview_path,author_id,status")
-    .eq("id",bookId)
-    .eq("status","published")
+    .eq("id", bookId)
+    .eq("status", "published")
     .maybeSingle();
 
-  if(error){
-    say("bookDetails","Could not load book: " + error.message);
-    return;
-  }
-
-  if(!data){
-    say("bookDetails","This book was not found or is not published.");
+  if (error || !data) {
+    message("This book could not be found or is not published.", true);
     return;
   }
 
   currentBook = data;
 
-  let html = `<h2>${escapeHtml(data.title)}</h2>`;
+  $("bookTitle").textContent = data.title;
+  $("bookDescription").textContent = data.description || "";
+  $("bookHeader").hidden = false;
 
-  if(data.cover_path){
-    html += `<img class="cover" src="${escapeHtml(publicCover(data.cover_path))}" alt="Book cover">`;
+  const cover = publicCoverUrl(data.cover_path);
+  if (cover) {
+    $("bookCover").src = cover;
+  } else {
+    $("bookCover").hidden = true;
   }
 
-  html += `<p>${escapeHtml(data.description || "")}</p>`;
+  if (data.preview_path) {
+    const preview = publicCoverUrl(data.preview_path);
+    $("previewImage").src = preview;
+    $("previewSection").hidden = false;
 
-  if(data.preview_path){
-    html += `<h3>Free First-Page Preview</h3>
-      <img class="preview" src="${escapeHtml(publicCover(data.preview_path))}" alt="Book preview">`;
+    $("previewImage").onerror = () => {
+      $("previewSection").hidden = true;
+    };
   }
-
-  $("bookDetails").innerHTML = html;
-
-  await restoreSessionAndCheckAccess();
 }
 
-async function restoreSessionAndCheckAccess(){
-  say("accessMessage","Restoring your AfriSage account...");
-
-  // Wait for Supabase to restore the existing login session.
-  const {data:sessionData,error:sessionError} = await db.auth.getSession();
-
-  if(sessionError){
-    say("accessMessage","Could not restore your login: " + sessionError.message);
-    show("loginPanel",true);
-    return;
-  }
-
-  let session = sessionData.session;
-
-  // Verify the current authenticated user with Supabase.
-  if(session){
-    const {data:userData,error:userError} = await db.auth.getUser();
-
-    if(userError){
-      console.error("User verification:",userError.message);
-    }else{
-      currentUser = userData.user;
-    }
-  }
-
-  if(!currentUser){
-    show("loginPanel",true);
-    show("accountPanel",false);
-    show("readingPanel",false);
-    say("accessMessage","Please sign in to continue.");
-    showLockedMessage("Sign in to your AfriSage account to check your reading access.");
-    return;
-  }
-
-  show("loginPanel",false);
-  show("accountPanel",true);
-  say("signedInAs","Signed in as " + currentUser.email);
-
-  await checkBookAccess();
+async function getCurrentUser() {
+  const { data, error } = await db.auth.getUser();
+  if (error) return null;
+  return data.user || null;
 }
 
-async function checkBookAccess(){
-  if(!currentUser || !currentBook) return;
+async function hasPaidAccess() {
+  if (!currentUser) return false;
 
-  const userId = String(currentUser.id).trim().toLowerCase();
-  const authorId = String(currentBook.author_id).trim().toLowerCase();
-
-  console.log("AfriSage access check:",{
-    signedInUserId:userId,
-    bookAuthorId:authorId,
-    bookId:currentBook.id
-  });
-
-  // The author must be able to read their own published book.
-  if(userId === authorId){
-    say("accessMessage","Author access confirmed. Loading your published book...");
-    await loadChapters();
-    return;
-  }
-
-  // Other readers must have a verified purchase.
-  say("accessMessage","Checking your purchase...");
-
-  const {data:purchase,error} = await db
+  const { data, error } = await db
     .from("book_purchases")
-    .select("id,status")
-    .eq("reader_id",currentUser.id)
-    .eq("book_id",currentBook.id)
-    .eq("status","paid")
-    .maybeSingle();
+    .select("id")
+    .eq("book_id", bookId)
+    .eq("reader_id", currentUser.id)
+    .eq("status", "paid")
+    .limit(1);
 
-  if(error){
-    console.error("Purchase verification:",error.message);
-    say("accessMessage","We could not verify purchase access. Please try again.");
-    showLockedMessage("Your purchase could not be verified.");
-    return;
+  if (error) {
+    console.error("Purchase access check:", error);
+    return false;
   }
 
-  if(purchase){
-    say("accessMessage","Purchase verified. Enjoy your book!");
-    await loadChapters();
-  }else{
-    say("accessMessage","This book requires a verified purchase.");
-    showLockedMessage("Full chapter reading becomes available after your purchase has been verified.");
-  }
+  return !!(data && data.length);
 }
 
-function showLockedMessage(text){
-  const old = $("lockedNotice");
-  if(old) old.remove();
-
-  const notice = document.createElement("div");
-  notice.id = "lockedNotice";
-  notice.className = "notice";
-
-  const heading = document.createElement("h3");
-  heading.textContent = "The complete book is protected.";
-
-  const paragraph = document.createElement("p");
-  paragraph.textContent = text;
-
-  const button = document.createElement("button");
-  button.type = "button";
-  button.disabled = true;
-  button.textContent = "Unlock Full Book — Coming Soon";
-
-  notice.append(heading,paragraph,button);
-  $("bookDetails").appendChild(notice);
-}
-
-async function loadChapters(){
-  const old = $("lockedNotice");
-  if(old) old.remove();
-
-  say("accessMessage","Loading your chapters...");
-
-  const {data,error} = await db
+async function loadChapters() {
+  const { data, error } = await db
     .from("chapters")
     .select("id,chapter_number,chapter_title,content")
-    .eq("book_id",currentBook.id)
-    .order("chapter_number",{ascending:true});
+    .eq("book_id", bookId)
+    .order("chapter_number", { ascending: true });
 
-  if(error){
-    console.error("Chapter loading error:",error.message);
-    say("accessMessage","Access was confirmed, but chapters could not be loaded: " + error.message);
-    show("readingPanel",false);
-    return;
+  if (error) {
+    console.error("Chapter loading error:", error);
+    message("We could not load the chapters. Please refresh and try again.", true);
+    return false;
   }
 
   chapters = data || [];
 
-  if(chapters.length === 0){
-    say("accessMessage","Access confirmed, but no chapters have been saved for this book.");
-    show("readingPanel",false);
-    return;
+  if (!chapters.length) {
+    message("Your reading access is active, but no chapters have been added to this book yet.");
+    return false;
   }
 
-  say("accessMessage","Your reading access is active.");
-  show("readingPanel",true);
-
-  const progressKey = "afrisage_progress_" + currentUser.id + "_" + currentBook.id;
-  const saved = localStorage.getItem(progressKey);
-  const savedIndex = saved === null ? 0 : Number(saved);
-
-  chapterIndex = Number.isInteger(savedIndex) &&
-    savedIndex >= 0 &&
-    savedIndex < chapters.length ? savedIndex : 0;
-
-  displayChapter();
+  return true;
 }
 
-function displayChapter(){
-  if(!chapters.length) return;
-
-  const chapter = chapters[chapterIndex];
-
-  $("chapterHeading").textContent =
-    "Chapter " + chapter.chapter_number + ": " + chapter.chapter_title;
-
-  $("chapterText").textContent = chapter.content;
-
-  say("progress","Chapter " + (chapterIndex + 1) + " of " + chapters.length);
-
-  $("previousButton").disabled = chapterIndex === 0;
-  $("nextButton").disabled = chapterIndex === chapters.length - 1;
-
-  const progressKey = "afrisage_progress_" + currentUser.id + "_" + currentBook.id;
-  localStorage.setItem(progressKey,String(chapterIndex));
-
-  window.scrollTo({top:$("readingPanel").offsetTop,behavior:"smooth"});
+function progressKey() {
+  return "afrisage_progress_" + bookId +
+    (currentUser ? "_" + currentUser.id : "_guest");
 }
 
-$("previousButton").addEventListener("click",()=>{
-  if(chapterIndex > 0){
-    chapterIndex--;
-    displayChapter();
-  }
-});
+function saveProgress() {
+  localStorage.setItem(progressKey(), String(currentIndex));
+  $("progressText").textContent =
+    "Reading progress: Chapter " + (currentIndex + 1) +
+    " of " + chapters.length;
+}
 
-$("nextButton").addEventListener("click",()=>{
-  if(chapterIndex < chapters.length - 1){
-    chapterIndex++;
-    displayChapter();
-  }else{
-    say("progress","You have reached the end of this book.");
-  }
-});
+function showChapter(index) {
+  if (index < 0 || index >= chapters.length) return;
 
-$("loginButton").addEventListener("click",async()=>{
-  const email = $("email").value.trim();
-  const password = $("password").value;
+  currentIndex = index;
+  const chapter = chapters[index];
 
-  if(!email || !password){
-    say("loginMessage","Enter your email and password.");
-    return;
-  }
+  $("chapterTitle").textContent =
+    chapter.chapter_title || ("Chapter " + chapter.chapter_number);
 
-  $("loginButton").disabled = true;
-  say("loginMessage","Signing in...");
+  $("chapterContent").textContent = chapter.content || "";
 
-  const {error} = await db.auth.signInWithPassword({email,password});
+  document.querySelectorAll("#chapterList button").forEach((button, i) => {
+    button.classList.toggle("active", i === index);
+  });
 
-  $("loginButton").disabled = false;
+  $("previousBtn").disabled = index === 0;
+  $("nextBtn").disabled = index === chapters.length - 1;
 
-  if(error){
-    say("loginMessage",error.message);
-    return;
-  }
+  saveProgress();
 
-  currentUser = null;
-  show("loginPanel",false);
-  await restoreSessionAndCheckAccess();
-});
+  window.scrollTo({ top: $("readingArea").offsetTop - 15, behavior: "smooth" });
+}
 
-$("logoutButton").addEventListener("click",async()=>{
-  await db.auth.signOut();
-  location.reload();
-});
+function buildContents() {
+  $("chapterList").innerHTML = "";
 
-// Recheck access when Supabase reports a login change.
-db.auth.onAuthStateChange((event,session)=>{
-  if(event === "SIGNED_IN" || event === "TOKEN_REFRESHED"){
-    setTimeout(async()=>{
-      if(currentBook){
-        currentUser = session ? session.user : null;
-        if(currentUser) await checkBookAccess();
+  chapters.forEach((chapter, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent =
+      "Chapter " + chapter.chapter_number + ": " +
+      (chapter.chapter_title || "Untitled");
+
+    button.addEventListener("click", () => showChapter(index));
+    $("chapterList").appendChild(button);
+  });
+
+  const saved = Number(localStorage.getItem(progressKey()));
+  const start = Number.isInteger(saved) && saved >= 0 && saved < chapters.length
+    ? saved : 0;
+
+  showChapter(start);
+}
+
+async function checkBookAccess() {
+  if (checkingAccess || !currentBook) return;
+  checkingAccess = true;
+
+  try {
+    currentUser = await getCurrentUser();
+
+    if (currentUser) {
+      $("signOutBtn").hidden = false;
+    }
+
+    const isAuthor = !!(
+      currentUser &&
+      currentUser.id === currentBook.author_id
+    );
+
+    const isPaid = isAuthor ? false : await hasPaidAccess();
+
+    if (isAuthor || isPaid) {
+      $("lockedSection").hidden = true;
+      $("accessLabel").textContent = isAuthor
+        ? "Your reading access is active — Author access."
+        : "Your reading access is active — Purchased access.";
+
+      message(isAuthor
+        ? "Your reading access is active."
+        : "Your purchased reading access is active.");
+
+      const loaded = await loadChapters();
+
+      if (loaded) {
+        buildContents();
+        $("readingArea").hidden = false;
       }
-    },500);
+
+    } else {
+      $("readingArea").hidden = true;
+      $("lockedSection").hidden = false;
+      $("accessLabel").textContent = "Free preview available. Full book requires purchase.";
+      message("You can view the free preview. Full reading access requires a purchase.");
+    }
+  } finally {
+    checkingAccess = false;
+  }
+}
+
+$("previousBtn").addEventListener("click", () => {
+  showChapter(currentIndex - 1);
+});
+
+$("nextBtn").addEventListener("click", () => {
+  showChapter(currentIndex + 1);
+});
+
+$("signOutBtn").addEventListener("click", async () => {
+  await db.auth.signOut();
+  window.location.reload();
+});
+
+async function startReadingRoom() {
+  await loadBook();
+
+  if (!currentBook) return;
+
+  await checkBookAccess();
+}
+
+db.auth.onAuthStateChange((event) => {
+  if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") {
+    setTimeout(() => {
+      checkBookAccess();
+    }, 300);
   }
 });
 
-loadBook();
+startReadingRoom();
 </script>
+
 </body>
 </html>
