@@ -1,44 +1,161 @@
-Complete AfriSage Chapter Manager
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AfriSage Chapter Manager</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
-header{text-align:center;background:#080808;padding:22px;border-bottom:2px solid #d5a63e}
-h1{color:#d5a63e;margin:0}
-main{max-width:760px;margin:25px auto;padding:16px}
-.card{background:#1c1c1c;padding:22px;border-radius:14px;margin-bottom:20px}
-label{display:block;color:#e2c77f;margin:16px 0 8px}
-input,select,textarea{width:100%;padding:14px;border:1px solid #555;border-radius:9px;background:#292929;color:white;font:inherit;font-size:16px}
-textarea{min-height:250px;line-height:1.7}
-button{padding:14px 18px;border:0;border-radius:9px;background:#d5a63e;color:#111;font-weight:bold;font-size:16px;cursor:pointer;touch-action:manipulation;min-height:48px}
-button:disabled{opacity:.4;cursor:not-allowed}
-.secondary{background:#444;color:white}
-.row{display:flex;gap:10px;margin-top:14px}
-.row button{flex:1}
-.message{padding:14px;background:#292929;border-radius:8px;margin-top:15px;line-height:1.5;overflow-wrap:anywhere}
-.small{color:#bbb;line-height:1.6}
-.chapter{border-top:1px solid #555;padding:18px 0}
-.chapter-title{color:#e2c77f;font-size:18px;font-weight:bold;margin-bottom:12px}
-.chapter-actions{display:flex;gap:8px;flex-wrap:wrap}
-.reader-text{white-space:pre-wrap;line-height:1.9;overflow-wrap:anywhere;font-size:17px}
-.reader-card{border:2px solid #d5a63e}
-.progress-track{height:9px;background:#444;border-radius:20px;overflow:hidden;margin:12px 0 20px}
-.progress-fill{height:100%;width:0%;background:#d5a63e;transition:width .2s}
-a{color:#e2c77f}
-[hidden]{display:none!important}
-@media(max-width:480px){
- main{padding:12px}
- .card{padding:18px}
- .row{flex-direction:column}
- .row button{width:100%}
+
+body{
+  margin:0;
+  background:#111;
+  color:#f5f5f5;
+  font-family:Arial,sans-serif;
+  line-height:1.7;
+}
+
+header{
+  background:#191919;
+  padding:18px 5%;
+  border-bottom:2px solid #d5ad48;
+}
+
+header a{
+  color:#e6c56c;
+  text-decoration:none;
+  margin-right:16px;
+}
+
+main{
+  max-width:1000px;
+  margin:30px auto;
+  padding:18px;
+}
+
+.panel{
+  background:#1d1d1d;
+  padding:25px;
+  margin-bottom:25px;
+  border-radius:18px;
+}
+
+h1,h2,h3{
+  color:#e6c56c;
+}
+
+h1{font-size:30px}
+h2{font-size:25px}
+
+label{
+  display:block;
+  font-weight:bold;
+  margin-top:18px;
+}
+
+input,select,textarea{
+  width:100%;
+  padding:14px;
+  margin-top:8px;
+  border-radius:9px;
+  border:1px solid #777;
+  background:#fff;
+  color:#222;
+  font-size:16px;
+}
+
+textarea{
+  min-height:220px;
+  resize:vertical;
+}
+
+button{
+  border:0;
+  border-radius:10px;
+  padding:13px 20px;
+  margin:7px 5px 7px 0;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  background:#d5ad48;
+  color:#171717;
+}
+
+button.secondary{
+  background:#444;
+  color:#fff;
+}
+
+button.danger{
+  background:#8e3030;
+  color:#fff;
+}
+
+button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+
+.chapter-card{
+  background:#252525;
+  border-left:5px solid #d5ad48;
+  padding:20px;
+  border-radius:12px;
+  margin:18px 0;
+}
+
+.chapter-card h3{
+  margin-top:0;
+}
+
+.reading-panel{
+  border:2px solid #d5ad48;
+  border-radius:18px;
+  padding:25px;
+  margin-top:25px;
+}
+
+#chapterContent{
+  white-space:pre-wrap;
+  font-size:18px;
+  line-height:2;
+  overflow-wrap:anywhere;
+}
+
+.status{
+  color:#e6c56c;
+  margin-top:12px;
+}
+
+.muted{
+  color:#bbb;
+}
+
+.progress-track{
+  height:12px;
+  background:#444;
+  border-radius:20px;
+  overflow:hidden;
+  margin:18px 0;
+}
+
+.progress-bar{
+  height:100%;
+  width:0;
+  background:#d5ad48;
+}
+
+[hidden]{
+  display:none!important;
+}
+
+@media(max-width:600px){
+  main{padding:12px}
+  .panel{padding:18px}
+  button{width:100%;margin:7px 0}
 }
 </style>
 </head>
@@ -46,521 +163,606 @@ a{color:#e2c77f}
 <body>
 
 <header>
-<h1>AfriSage</h1>
-<p>Author Chapter Manager</p>
+  <a href="index.html">Home</a>
+  <a href="books.html">Bookstore</a>
+  <a href="Authors.html">Author Centre</a>
+  <a href="admin.html">Founder Dashboard</a>
 </header>
 
 <main>
 
-<section class="card">
-<h2>Author Sign In</h2>
-<p class="small">Sign in using the AfriSage account that owns the book.</p>
+  <section class="panel">
+    <h1>AfriSage Chapter Manager</h1>
+    <p>Manage your published books, organise chapters and read your work.</p>
+    <p id="accountStatus" class="status">Checking your account...</p>
+    <button id="signOutButton" class="secondary" hidden>Sign Out</button>
+  </section>
 
-<div id="loginArea">
-<label>Email Address</label>
-<input id="email" type="email" autocomplete="username">
+  <section class="panel" id="managerArea" hidden>
 
-<label>Password</label>
-<input id="password" type="password" autocomplete="current-password">
+    <h2>Select Your Book</h2>
 
-<button type="button" id="loginBtn">Sign In</button>
-</div>
+    <label for="bookSelect">Published Books</label>
+    <select id="bookSelect">
+      <option value="">Loading your books...</option>
+    </select>
 
-<div id="accountArea" hidden>
-<p id="signedInAs" class="small"></p>
-<button type="button" id="logoutBtn" class="secondary">Sign Out</button>
-</div>
+    <button id="openFullBook" type="button">
+      Read Full Book
+    </button>
 
-<div id="message" class="message" role="status" aria-live="polite">
-Checking connection...
-</div>
-</section>
+    <p class="muted">
+      This opens the public AfriSage Reading Room for the selected book.
+      Authors can read their own published chapters without purchasing.
+    </p>
 
-<section class="card" id="manager" hidden>
-<h2>Your Published Books</h2>
-<label>Select a Book</label>
-<select id="bookSelect">
-<option value="">Choose a book</option>
-</select>
-</section>
+  </section>
 
-<section class="card" id="editor" hidden>
-<h2 id="editorHeading">Add a Chapter</h2>
-<input type="hidden" id="chapterId">
+  <section class="panel" id="chapterFormPanel" hidden>
 
-<label>Chapter Number</label>
-<input id="chapterNumber" type="number" min="1" step="1" placeholder="1">
+    <h2 id="formHeading">Add a New Chapter</h2>
 
-<label>Chapter Title</label>
-<input id="chapterTitle" type="text" maxlength="200" placeholder="Chapter title">
+    <form id="chapterForm">
 
-<label>Chapter Content</label>
-<textarea id="chapterContent" placeholder="Write or paste your chapter here..."></textarea>
+      <label for="chapterNumber">Chapter Number</label>
+      <input
+        type="number"
+        id="chapterNumber"
+        min="1"
+        required
+        placeholder="Example: 1"
+      >
 
-<div class="row">
-<button type="button" id="saveBtn">Save Chapter</button>
-<button type="button" id="clearBtn" class="secondary">Clear</button>
-</div>
+      <label for="chapterTitle">Chapter Title</label>
+      <input
+        type="text"
+        id="chapterTitle"
+        required
+        placeholder="Enter chapter title"
+      >
 
-<p class="small">Save each chapter separately. Every chapter must have a unique number within its book.</p>
-</section>
+      <label for="chapterContentInput">Chapter Content</label>
+      <textarea
+        id="chapterContentInput"
+        required
+        placeholder="Write or paste your chapter here..."
+      ></textarea>
 
-<section class="card" id="chapterListCard" hidden>
-<h2>Saved Chapters</h2>
-<p class="small">Select Read to open a chapter, Edit to change it, or Delete to remove it.</p>
-<div id="chapterList"></div>
-</section>
+      <button type="submit" id="saveChapterButton">
+        Save Chapter
+      </button>
 
-<section class="card reader-card" id="readerCard" hidden>
-<h2 id="readerTitle">Chapter Reading</h2>
+      <button type="button" id="cancelEditButton"
+        class="secondary" hidden>
+        Cancel Edit
+      </button>
 
-<p id="readerProgress" class="small">Chapter 0 of 0</p>
+    </form>
 
-<div class="progress-track">
-<div id="progressFill" class="progress-fill"></div>
-</div>
+    <p id="formMessage" class="status"></p>
 
-<div id="readerContent" class="reader-text"></div>
+  </section>
 
-<div class="row">
-<button type="button" id="previousBtn" class="secondary">Previous Chapter</button>
-<button type="button" id="nextBtn">Next Chapter</button>
-</div>
+  <section class="panel" id="chapterListPanel" hidden>
 
-<p id="endMessage" class="small" hidden>
-You have reached the end of this book. Thank you for reading with AfriSage!
-</p>
+    <h2>Saved Chapters</h2>
+    <p class="muted">Your saved chapters will appear below.</p>
 
-<button type="button" id="closeReaderBtn" class="secondary">Close Chapter</button>
-</section>
+    <div id="chapterList"></div>
 
-<p style="text-align:center">
-<a href="books.html">Return to Bookstore</a>
-</p>
+  </section>
+
+  <section class="panel reading-panel" id="managerReader" hidden>
+
+    <h2 id="readingTitle">Chapter</h2>
+
+    <p id="readingPosition" class="muted"></p>
+
+    <div class="progress-track">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="chapterContent"></div>
+
+    <hr style="border-color:#555;margin:25px 0">
+
+    <button id="previousChapter" class="secondary" type="button">
+      Previous Chapter
+    </button>
+
+    <button id="nextChapter" type="button">
+      Next Chapter
+    </button>
+
+    <p id="endMessage" class="muted"></p>
+
+    <button id="closeReader" class="secondary" type="button">
+      Close Chapter
+    </button>
+
+  </section>
+
+  <section class="panel">
+    <p>
+      <a href="books.html" style="color:#e6c56c">
+        Return to Bookstore
+      </a>
+    </p>
+  </section>
 
 </main>
 
 <script>
-(function(){
-"use strict";
+const SUPABASE_URL =
+  "https://hwepbiptkyyclolujwss.supabase.co";
 
-const URL="https://hwepbiptkyyclolujwss.supabase.co";
-const KEY="sb_publishable_r224RF354eCJGM0qs_bJ5g_t084YO8_";
+const SUPABASE_KEY =
+  "sb_publishable_r224RF354eCJGM0qs_bJ5g_t084YO8_";
 
-const $=id=>document.getElementById(id);
+const db = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-let db=null;
-let currentUser=null;
-let busy=false;
-let currentChapters=[];
-let currentChapterIndex=-1;
+const $ = id => document.getElementById(id);
 
-function say(message){
- $("message").textContent=message;
+let currentUser = null;
+let selectedBook = null;
+let chapters = [];
+let editingChapterId = null;
+let readingIndex = 0;
+
+function setMessage(id,text){
+  $(id).textContent = text;
 }
 
 function show(id,visible){
- $(id).hidden=!visible;
+  $(id).hidden = !visible;
 }
 
-function clearEditor(){
- $("chapterId").value="";
- $("chapterNumber").value="";
- $("chapterTitle").value="";
- $("chapterContent").value="";
- $("editorHeading").textContent="Add a Chapter";
- $("saveBtn").textContent="Save Chapter";
-}
-
-async function start(){
- try{
-  if(!window.supabase){
-   throw new Error("Supabase library did not load. Check your internet.");
-  }
-
-  db=window.supabase.createClient(URL,KEY);
-
-  const {data,error}=await db.auth.getSession();
-
-  if(error)throw error;
-
-  if(data.session){
-   currentUser=data.session.user;
-   await initialise();
-  }else{
-   say("Please sign in to manage your chapters.");
-  }
-
- }catch(e){
-  say("Connection problem: "+e.message);
- }
-}
-
-async function login(){
- if(busy)return;
-
- const email=$("email").value.trim();
- const password=$("password").value;
-
- if(!email||!password){
-  say("Enter your email and password.");
-  return;
- }
-
- busy=true;
- $("loginBtn").disabled=true;
- say("Signing in...");
-
- try{
-  const {data,error}=await db.auth.signInWithPassword({
-   email,password
-  });
-
-  if(error)throw error;
-
-  currentUser=data.user;
-  await initialise();
-
- }catch(e){
-  say("Sign-in failed: "+e.message);
- }finally{
-  busy=false;
-  $("loginBtn").disabled=false;
- }
+function escapeHtml(value){
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[c]);
 }
 
 async function initialise(){
- show("loginArea",false);
- show("accountArea",true);
- show("manager",true);
 
- $("signedInAs").textContent="Signed in as "+currentUser.email;
+  const {data,error} = await db.auth.getSession();
 
- say("Loading your published books...");
-
- try{
-  const {data,error}=await db.from("books")
-   .select("id,title")
-   .eq("author_id",currentUser.id)
-   .eq("status","published")
-   .order("created_at",{ascending:false});
-
-  if(error)throw error;
-
-  const select=$("bookSelect");
-  select.innerHTML='<option value="">Choose a book</option>';
-
-  if(!data||!data.length){
-   say("No published books found.");
-   return;
+  if(error || !data.session){
+    setMessage(
+      "accountStatus",
+      "Please sign in through your AfriSage account before managing chapters."
+    );
+    return;
   }
 
-  data.forEach(book=>{
-   const option=document.createElement("option");
-   option.value=book.id;
-   option.textContent=book.title;
-   select.appendChild(option);
+  currentUser = data.session.user;
+
+  setMessage(
+    "accountStatus",
+    "Signed in as " + currentUser.email
+  );
+
+  show("signOutButton",true);
+  show("managerArea",true);
+
+  await loadBooks();
+}
+
+async function loadBooks(){
+
+  const select = $("bookSelect");
+
+  select.innerHTML =
+    '<option value="">Loading your published books...</option>';
+
+  const {data,error} = await db
+    .from("books")
+    .select("id,title,status,author_id")
+    .eq("author_id",currentUser.id)
+    .eq("status","published")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    select.innerHTML =
+      '<option value="">Could not load books</option>';
+
+    setMessage("accountStatus",error.message);
+    return;
+  }
+
+  if(!data || data.length === 0){
+    select.innerHTML =
+      '<option value="">No published books found</option>';
+
+    setMessage(
+      "accountStatus",
+      "You do not have any published books available for chapter management."
+    );
+
+    return;
+  }
+
+  select.innerHTML =
+    '<option value="">Choose a book</option>';
+
+  data.forEach(book => {
+    const option = document.createElement("option");
+    option.value = book.id;
+    option.textContent = book.title;
+    select.appendChild(option);
   });
 
-  say("Choose a book to manage its chapters.");
+  // Restore the last selected book where possible.
+  const savedBookId = sessionStorage.getItem(
+    "afrisage_chapter_book"
+  );
 
- }catch(e){
-  say("Could not load books: "+e.message);
- }
+  if(savedBookId && data.some(b => b.id === savedBookId)){
+    select.value = savedBookId;
+    await selectBook();
+  }else if(data.length === 1){
+    select.value = data[0].id;
+    await selectBook();
+  }
+}
+
+$("bookSelect").addEventListener("change",selectBook);
+
+async function selectBook(){
+
+  const bookId = $("bookSelect").value;
+
+  if(!bookId){
+    selectedBook = null;
+    chapters = [];
+
+    show("chapterFormPanel",false);
+    show("chapterListPanel",false);
+    show("managerReader",false);
+
+    return;
+  }
+
+  sessionStorage.setItem(
+    "afrisage_chapter_book",
+    bookId
+  );
+
+  const {data,error} = await db
+    .from("books")
+    .select("id,title,status,author_id")
+    .eq("id",bookId)
+    .eq("author_id",currentUser.id)
+    .eq("status","published")
+    .maybeSingle();
+
+  if(error || !data){
+    setMessage(
+      "accountStatus",
+      "Could not verify the selected book."
+    );
+    return;
+  }
+
+  selectedBook = data;
+
+  show("chapterFormPanel",true);
+  show("chapterListPanel",true);
+  show("managerReader",false);
+
+  setMessage(
+    "accountStatus",
+    "Managing: " + selectedBook.title
+  );
+
+  resetForm();
+  await loadChapters();
 }
 
 async function loadChapters(){
- const bookId=$("bookSelect").value;
 
- show("editor",!!bookId);
- show("chapterListCard",!!bookId);
- show("readerCard",false);
+  if(!selectedBook) return;
 
- currentChapters=[];
- currentChapterIndex=-1;
+  const list = $("chapterList");
 
- clearEditor();
+  list.innerHTML = "<p>Loading chapters...</p>";
 
- if(!bookId){
-  $("chapterList").innerHTML="";
-  return;
- }
+  const {data,error} = await db
+    .from("chapters")
+    .select("id,book_id,chapter_number,chapter_title,content,created_at")
+    .eq("book_id",selectedBook.id)
+    .order("chapter_number",{ascending:true});
 
- say("Loading chapters...");
+  if(error){
+    list.innerHTML =
+      "<p>Unable to load chapters: " +
+      escapeHtml(error.message) + "</p>";
+    return;
+  }
 
- try{
-  const {data,error}=await db.from("chapters")
-   .select("id,chapter_number,chapter_title,content,created_at")
-   .eq("book_id",bookId)
-   .order("chapter_number",{ascending:true});
+  chapters = data || [];
 
-  if(error)throw error;
+  list.innerHTML = "";
 
-  currentChapters=data||[];
+  if(chapters.length === 0){
+    list.innerHTML =
+      "<p>No chapters have been saved for this book yet.</p>";
+    return;
+  }
 
-  renderChapters(currentChapters);
+  chapters.forEach((chapter,index) => {
 
-  say(currentChapters.length+" chapter(s) loaded.");
+    const card = document.createElement("div");
+    card.className = "chapter-card";
 
- }catch(e){
-  say("Could not load chapters: "+e.message);
- }
+    const heading = document.createElement("h3");
+    heading.textContent =
+      "Chapter " + chapter.chapter_number +
+      ": " + chapter.chapter_title;
+
+    const readButton = document.createElement("button");
+    readButton.textContent = "Read";
+    readButton.type = "button";
+    readButton.addEventListener("click",() => {
+      openChapter(index);
+    });
+
+    const editButton = document.createElement("button");
+    editButton.textContent = "Edit";
+    editButton.className = "secondary";
+    editButton.type = "button";
+    editButton.addEventListener("click",() => {
+      editChapter(chapter);
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+    deleteButton.className = "danger";
+    deleteButton.type = "button";
+    deleteButton.addEventListener("click",() => {
+      deleteChapter(chapter);
+    });
+
+    card.appendChild(heading);
+    card.appendChild(readButton);
+    card.appendChild(editButton);
+    card.appendChild(deleteButton);
+
+    list.appendChild(card);
+  });
 }
 
-function renderChapters(chapters){
- const box=$("chapterList");
- box.innerHTML="";
+$("chapterForm").addEventListener("submit",async event => {
 
- if(!chapters.length){
-  box.textContent="No chapters have been saved for this book yet.";
-  return;
- }
+  event.preventDefault();
 
- chapters.forEach(ch=>{
-  const item=document.createElement("div");
-  item.className="chapter";
+  if(!selectedBook){
+    setMessage("formMessage","Please select a book first.");
+    return;
+  }
 
-  const title=document.createElement("div");
-  title.className="chapter-title";
-  title.textContent="Chapter "+ch.chapter_number+": "+ch.chapter_title;
+  const number = Number($("chapterNumber").value);
+  const title = $("chapterTitle").value.trim();
+  const content = $("chapterContentInput").value.trim();
 
-  const actions=document.createElement("div");
-  actions.className="chapter-actions";
+  if(!Number.isInteger(number) || number < 1){
+    setMessage("formMessage","Enter a valid chapter number.");
+    return;
+  }
 
-  const read=document.createElement("button");
-  read.type="button";
-  read.textContent="Read";
-  read.addEventListener("click",()=>openChapter(ch));
+  if(!title || !content){
+    setMessage("formMessage","Enter both the title and chapter content.");
+    return;
+  }
 
-  const edit=document.createElement("button");
-  edit.type="button";
-  edit.textContent="Edit";
-  edit.className="secondary";
-  edit.addEventListener("click",()=>editChapter(ch));
+  const saveButton = $("saveChapterButton");
+  saveButton.disabled = true;
+  saveButton.textContent = "Saving...";
 
-  const remove=document.createElement("button");
-  remove.type="button";
-  remove.textContent="Delete";
-  remove.className="secondary";
-  remove.addEventListener("click",()=>deleteChapter(ch.id,ch.chapter_number));
+  const chapterData = {
+    book_id:selectedBook.id,
+    chapter_number:number,
+    chapter_title:title,
+    content:content
+  };
 
-  actions.append(read,edit,remove);
-  item.append(title,actions);
-  box.appendChild(item);
- }
- );
-}
-
-function openChapter(ch){
- currentChapterIndex=currentChapters.findIndex(
-  item=>item.id===ch.id
- );
-
- if(currentChapterIndex<0)return;
-
- displayCurrentChapter();
-
- show("readerCard",true);
-
- $("readerCard").scrollIntoView({
-  behavior:"smooth",
-  block:"start"
- });
-
- say("Now reading Chapter "+ch.chapter_number+".");
-}
-
-function displayCurrentChapter(){
- const total=currentChapters.length;
-
- if(currentChapterIndex<0||currentChapterIndex>=total)return;
-
- const ch=currentChapters[currentChapterIndex];
-
- $("readerTitle").textContent=
-  "Chapter "+ch.chapter_number+": "+ch.chapter_title;
-
- $("readerContent").textContent=
-  ch.content||"This chapter has no content.";
-
- $("readerProgress").textContent=
-  "Chapter "+(currentChapterIndex+1)+" of "+total;
-
- $("progressFill").style.width=
-  ((currentChapterIndex+1)/total*100)+"%";
-
- $("previousBtn").disabled=currentChapterIndex===0;
- $("nextBtn").disabled=currentChapterIndex===total-1;
-
- show("endMessage",currentChapterIndex===total-1);
-}
-
-function previousChapter(){
- if(currentChapterIndex>0){
-  currentChapterIndex--;
-  displayCurrentChapter();
-  say("Now reading Chapter "+currentChapters[currentChapterIndex].chapter_number+".");
- }
-}
-
-function nextChapter(){
- if(currentChapterIndex<currentChapters.length-1){
-  currentChapterIndex++;
-  displayCurrentChapter();
-  say("Now reading Chapter "+currentChapters[currentChapterIndex].chapter_number+".");
- }
-}
-
-function editChapter(ch){
- $("chapterId").value=ch.id;
- $("chapterNumber").value=ch.chapter_number;
- $("chapterTitle").value=ch.chapter_title;
- $("chapterContent").value=ch.content;
-
- $("editorHeading").textContent="Edit Chapter";
- $("saveBtn").textContent="Update Chapter";
-
- $("editor").scrollIntoView({
-  behavior:"smooth",
-  block:"start"
- });
-}
-
-async function saveChapter(){
- if(busy)return;
-
- const bookId=$("bookSelect").value;
- const id=$("chapterId").value;
- const number=Number($("chapterNumber").value);
- const title=$("chapterTitle").value.trim();
- const content=$("chapterContent").value.trim();
-
- if(!bookId){
-  say("Select a book first.");
-  return;
- }
-
- if(!Number.isInteger(number)||number<1){
-  say("Enter a valid chapter number.");
-  return;
- }
-
- if(!title||!content){
-  say("Enter the chapter title and content.");
-  return;
- }
-
- busy=true;
- $("saveBtn").disabled=true;
- say("Saving chapter...");
-
- try{
   let result;
 
-  if(id){
-   result=await db.from("chapters").update({
-    chapter_number:number,
-    chapter_title:title,
-    content:content
-   })
-   .eq("id",id)
-   .eq("book_id",bookId)
-   .select();
+  if(editingChapterId){
+
+    result = await db
+      .from("chapters")
+      .update(chapterData)
+      .eq("id",editingChapterId)
+      .eq("book_id",selectedBook.id);
 
   }else{
-   result=await db.from("chapters").insert({
-    book_id:bookId,
-    chapter_number:number,
-    chapter_title:title,
-    content:content
-   }).select();
+
+    result = await db
+      .from("chapters")
+      .insert(chapterData);
   }
 
-  if(result.error)throw result.error;
+  saveButton.disabled = false;
+  saveButton.textContent = "Save Chapter";
 
-  if(!result.data||!result.data.length){
-   throw new Error("No chapter was saved.");
+  if(result.error){
+    setMessage(
+      "formMessage",
+      "Could not save chapter: " + result.error.message
+    );
+    return;
   }
 
-  clearEditor();
+  setMessage(
+    "formMessage",
+    editingChapterId
+      ? "Chapter updated successfully."
+      : "Chapter saved successfully."
+  );
+
+  resetForm();
   await loadChapters();
+});
 
-  say("Chapter saved successfully!");
+function editChapter(chapter){
 
- }catch(e){
-  say("Could not save chapter: "+e.message);
- }finally{
-  busy=false;
-  $("saveBtn").disabled=false;
- }
+  editingChapterId = chapter.id;
+
+  $("chapterNumber").value = chapter.chapter_number;
+  $("chapterTitle").value = chapter.chapter_title;
+  $("chapterContentInput").value = chapter.content;
+
+  $("formHeading").textContent = "Edit Chapter";
+  $("saveChapterButton").textContent = "Update Chapter";
+
+  show("cancelEditButton",true);
+
+  $("chapterFormPanel").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
 }
 
-async function deleteChapter(id,number){
- if(!confirm("Delete Chapter "+number+"? This cannot be undone.")){
-  return;
- }
+function resetForm(){
 
- say("Deleting chapter...");
+  editingChapterId = null;
 
- try{
-  const {error}=await db.from("chapters")
-   .delete()
-   .eq("id",id);
+  $("chapterForm").reset();
 
-  if(error)throw error;
+  $("formHeading").textContent = "Add a New Chapter";
+  $("saveChapterButton").textContent = "Save Chapter";
 
-  show("readerCard",false);
+  show("cancelEditButton",false);
+}
+
+$("cancelEditButton").addEventListener("click",resetForm);
+
+async function deleteChapter(chapter){
+
+  const confirmed = confirm(
+    "Are you sure you want to delete Chapter " +
+    chapter.chapter_number + "?"
+  );
+
+  if(!confirmed) return;
+
+  const {error} = await db
+    .from("chapters")
+    .delete()
+    .eq("id",chapter.id)
+    .eq("book_id",selectedBook.id);
+
+  if(error){
+    alert("Could not delete chapter: " + error.message);
+    return;
+  }
+
+  show("managerReader",false);
+
+  setMessage("formMessage","Chapter deleted successfully.");
+
   await loadChapters();
-
-  say("Chapter deleted successfully.");
-
- }catch(e){
-  say("Could not delete chapter: "+e.message);
- }
 }
 
-async function logout(){
- try{
-  const {error}=await db.auth.signOut();
+function openChapter(index){
 
-  if(error)throw error;
+  if(!chapters.length) return;
 
-  currentUser=null;
-  currentChapters=[];
-  currentChapterIndex=-1;
+  readingIndex = index;
 
-  show("loginArea",true);
-  show("accountArea",false);
-  show("manager",false);
-  show("editor",false);
-  show("chapterListCard",false);
-  show("readerCard",false);
+  show("managerReader",true);
 
-  $("bookSelect").innerHTML='<option value="">Choose a book</option>';
-  $("chapterList").innerHTML="";
+  displayReadingChapter();
 
-  clearEditor();
-
-  say("You have signed out.");
-
- }catch(e){
-  say("Sign-out failed: "+e.message);
- }
+  $("managerReader").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
 }
 
-$("loginBtn").addEventListener("click",login);
-$("logoutBtn").addEventListener("click",logout);
-$("bookSelect").addEventListener("change",loadChapters);
-$("saveBtn").addEventListener("click",saveChapter);
-$("clearBtn").addEventListener("click",clearEditor);
-$("closeReaderBtn").addEventListener("click",()=>show("readerCard",false));
-$("previousBtn").addEventListener("click",previousChapter);
-$("nextBtn").addEventListener("click",nextChapter);
+function displayReadingChapter(){
 
-start();
+  const chapter = chapters[readingIndex];
 
-})();
+  $("readingTitle").textContent =
+    "Chapter " + chapter.chapter_number +
+    ": " + chapter.chapter_title;
+
+  $("chapterContent").textContent = chapter.content;
+
+  const position = readingIndex + 1;
+  const total = chapters.length;
+
+  setMessage(
+    "readingPosition",
+    "Chapter " + position + " of " + total
+  );
+
+  $("progressBar").style.width =
+    ((position / total) * 100) + "%";
+
+  $("previousChapter").disabled = readingIndex === 0;
+
+  $("nextChapter").disabled =
+    readingIndex === chapters.length - 1;
+
+  setMessage(
+    "endMessage",
+    readingIndex === chapters.length - 1
+      ? "You have reached the end of this book. Thank you for reading with AfriSage!"
+      : ""
+  );
+}
+
+$("previousChapter").addEventListener("click",() => {
+
+  if(readingIndex > 0){
+    readingIndex--;
+    displayReadingChapter();
+  }
+});
+
+$("nextChapter").addEventListener("click",() => {
+
+  if(readingIndex < chapters.length - 1){
+    readingIndex++;
+    displayReadingChapter();
+  }
+});
+
+$("closeReader").addEventListener("click",() => {
+  show("managerReader",false);
+});
+
+$("openFullBook").addEventListener("click",() => {
+
+  if(!selectedBook){
+    alert("Please select a published book first.");
+    return;
+  }
+
+  window.location.href =
+    "read.html?id=" + encodeURIComponent(selectedBook.id);
+});
+
+$("signOutButton").addEventListener("click",async() => {
+
+  await db.auth.signOut();
+
+  window.location.href = "account.html";
+});
+
+initialise();
+
 </script>
 
 </body>
-</html>
+ </html>
