@@ -5,49 +5,225 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#111111">
 <title>AfriSage | Bookstore</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#f8f7f3;color:#171717;line-height:1.6}
-header{background:#111;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
-.logo{font-size:27px;font-weight:bold;color:#d5ad55;text-decoration:none}
+
+body{
+font-family:Arial,sans-serif;
+background:#f8f7f3;
+color:#171717;
+line-height:1.6
+}
+
+header{
+background:#111;
+color:white;
+padding:18px 6%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:15px
+}
+
+.logo{
+font-size:27px;
+font-weight:bold;
+color:#d5ad55;
+text-decoration:none
+}
+
 nav{display:flex;gap:20px;flex-wrap:wrap}
 nav a{color:white;text-decoration:none;font-size:14px}
 nav a:hover{color:#d5ad55}
-.hero{background:linear-gradient(120deg,#171717,#343024);color:white;text-align:center;padding:65px 20px}
-.hero h1{font-size:clamp(30px,5vw,46px);margin-bottom:12px}
+
+.hero{
+background:linear-gradient(120deg,#171717,#343024);
+color:white;
+text-align:center;
+padding:65px 20px
+}
+
+.hero h1{
+font-size:clamp(30px,5vw,46px);
+margin-bottom:12px
+}
+
 .hero h1 span{color:#d5ad55}
-.hero p{max-width:650px;margin:auto;color:#e4e0d6}
-.search{max-width:650px;margin:25px auto 0;display:flex;gap:8px}
-.search input{flex:1;min-width:0;padding:15px;border:0;border-radius:6px;font-size:16px}
-.search button{padding:14px 22px;background:#d5ad55;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
-main{max-width:1200px;margin:auto;padding:40px 6%}
+
+.hero p{
+max-width:650px;
+margin:auto;
+color:#e4e0d6
+}
+
+.search{
+max-width:650px;
+margin:25px auto 0;
+display:flex;
+gap:8px
+}
+
+.search input{
+flex:1;
+min-width:0;
+padding:15px;
+border:0;
+border-radius:6px;
+font-size:16px
+}
+
+.search button{
+padding:14px 22px;
+background:#d5ad55;
+border:0;
+border-radius:6px;
+font-weight:bold;
+cursor:pointer
+}
+
+main{
+max-width:1200px;
+margin:auto;
+padding:40px 6%
+}
+
 .heading{margin-bottom:22px}
 .heading h2{font-size:25px}
 .heading p{color:#777;font-size:14px}
-.book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
-.book-card{background:white;border-radius:9px;overflow:hidden;box-shadow:0 3px 12px #0000000d;cursor:pointer;transition:.2s}
+
+.book-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+gap:22px
+}
+
+.book-card{
+background:white;
+border-radius:9px;
+overflow:hidden;
+box-shadow:0 3px 12px #0000000d;
+transition:.2s
+}
+
 .book-card:hover{transform:translateY(-4px)}
-.book-cover{height:245px;background:#e9e5db;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#777}
-.book-cover img{width:100%;height:100%;object-fit:cover}
+
+.book-cover{
+height:245px;
+background:#e9e5db;
+display:flex;
+align-items:center;
+justify-content:center;
+overflow:hidden;
+color:#777
+}
+
+.book-cover img{
+width:100%;
+height:100%;
+object-fit:cover
+}
+
 .book-info{padding:15px}
 .book-info h3{font-size:16px;margin-bottom:5px}
 .book-info p{color:#777;font-size:13px;margin-bottom:7px}
-.read-link{color:#98742c!important;font-weight:bold}
-.empty-state{background:white;padding:35px 20px;border-radius:8px;text-align:center;color:#666;grid-column:1/-1}
+
+.price{
+color:#98742c!important;
+font-size:17px!important;
+font-weight:bold;
+margin-top:10px
+}
+
+.card-actions{
+display:flex;
+flex-direction:column;
+gap:8px;
+margin-top:12px
+}
+
+.action-btn{
+display:block;
+width:100%;
+padding:11px;
+border:0;
+border-radius:5px;
+text-align:center;
+font-weight:bold;
+cursor:pointer;
+text-decoration:none;
+font-size:14px
+}
+
+.read-btn{
+background:#eee9dc;
+color:#171717
+}
+
+.buy-btn{
+background:#d5ad55;
+color:#111
+}
+
+.buy-btn:disabled{
+opacity:.6;
+cursor:wait
+}
+
+.empty-state{
+background:white;
+padding:35px 20px;
+border-radius:8px;
+text-align:center;
+color:#666;
+grid-column:1/-1
+}
+
 .collection{margin-top:55px}
-.collection-banner{background:#171717;color:white;padding:30px;border-left:5px solid #d5ad55;border-radius:8px;margin-bottom:22px}
-.collection-banner h2{color:#d5ad55;margin-bottom:7px}
-.status{text-align:center;color:#777;padding:20px}
-footer{background:#111;color:#ccc;text-align:center;padding:30px 15px;margin-top:50px;font-size:13px}
+
+.collection-banner{
+background:#171717;
+color:white;
+padding:30px;
+border-left:5px solid #d5ad55;
+border-radius:8px;
+margin-bottom:22px
+}
+
+.collection-banner h2{
+color:#d5ad55;
+margin-bottom:7px
+}
+
+.status{
+text-align:center;
+color:#777;
+padding:20px
+}
+
+footer{
+background:#111;
+color:#ccc;
+text-align:center;
+padding:30px 15px;
+margin-top:50px;
+font-size:13px
+}
+
 footer strong{color:#d5ad55}
+
 @media(max-width:550px){
 header{justify-content:center}
 nav{justify-content:center}
 .search{flex-direction:column}
 .search button{width:100%}
-.book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.book-grid{
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:13px
+}
 .book-cover{height:190px}
 }
 </style>
@@ -57,6 +233,7 @@ nav{justify-content:center}
 
 <header>
 <a href="index.html" class="logo">AfriSage</a>
+
 <nav>
 <a href="index.html">Home</a>
 <a href="books.html">Bookstore</a>
@@ -68,10 +245,15 @@ nav{justify-content:center}
 
 <section class="hero">
 <h1>Discover Stories. <span>Explore Knowledge.</span></h1>
-<p>Welcome to AfriSage, where African stories, ideas and knowledge find a home. Discover your next favourite book.</p>
+
+<p>
+Welcome to AfriSage, where African stories, ideas and knowledge
+find a home. Discover your next favourite book.
+</p>
 
 <div class="search">
-<input type="search" id="searchInput" placeholder="Search by book title or author...">
+<input type="search" id="searchInput"
+placeholder="Search by book title or author...">
 <button id="searchButton">Search</button>
 </div>
 </section>
@@ -90,14 +272,19 @@ nav{justify-content:center}
 </section>
 
 <section class="collection">
+
 <div class="collection-banner">
 <h2>The HUCK J. MARK Collection</h2>
-<p>Explore stories and literary works by HUCK J. MARK. A growing collection of imagination, suspense and creativity.</p>
+<p>
+Explore stories and literary works by HUCK J. MARK.
+A growing collection of imagination, suspense and creativity.
+</p>
 </div>
 
 <div class="book-grid" id="huckBooks">
 <div class="empty-state">Loading collection...</div>
 </div>
+
 </section>
 
 <p class="status" id="pageStatus" aria-live="polite"></p>
@@ -111,37 +298,93 @@ nav{justify-content:center}
 </footer>
 
 <script>
-const SUPABASE_URL = "https://hwepbiptkyyclolujwss.supabase.co";
-const SUPABASE_KEY = "sb_publishable_r224RF354eCJGM0qs_bJ5g_t084YO8_";
+const SUPABASE_URL =
+"https://hwepbiptkyyclolujwss.supabase.co";
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_KEY =
+"sb_publishable_r224RF354eCJGM0qs_bJ5g_t084YO8_";
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
 
 const featured = document.getElementById("featuredBooks");
 const huck = document.getElementById("huckBooks");
-const status = document.getElementById("pageStatus");
+const statusText = document.getElementById("pageStatus");
 
 let allBooks = [];
 
+function formatPrice(kobo){
+const naira = Number(kobo || 0) / 100;
+
+return new Intl.NumberFormat("en-NG",{
+style:"currency",
+currency:"NGN",
+maximumFractionDigits:2
+}).format(naira);
+}
+
 function openBook(book){
 if(!book.id)return;
-window.location.href = "read.html?id=" + encodeURIComponent(book.id);
+
+window.location.href =
+"read.html?id=" + encodeURIComponent(book.id);
+}
+
+async function buyBook(book,button){
+
+try{
+
+button.disabled = true;
+button.textContent = "Preparing payment...";
+
+const {data:{session},error:sessionError} =
+await db.auth.getSession();
+
+if(sessionError || !session){
+alert("Please sign in to purchase this book.");
+window.location.href = "account.html";
+return;
+}
+
+const {data,error} = await db.functions.invoke(
+"clever-service",
+{
+body:{
+action:"initialize",
+book_id:book.id
+}
+}
+);
+
+if(error){
+console.error(error);
+throw new Error("Unable to connect to the payment service.");
+}
+
+if(!data || !data.authorization_url){
+throw new Error(data?.error || "Payment could not be started.");
+}
+
+window.location.href = data.authorization_url;
+
+}catch(error){
+
+console.error("Payment error:",error);
+
+alert(error.message || "Something went wrong. Please try again.");
+
+button.disabled = false;
+button.textContent = "Buy Now";
+
+}
 }
 
 function createCard(book){
 
 const card = document.createElement("article");
 card.className = "book-card";
-card.tabIndex = 0;
-card.setAttribute("role","link");
-
-card.addEventListener("click",()=>openBook(book));
-
-card.addEventListener("keydown",e=>{
-if(e.key==="Enter" || e.key===" "){
-e.preventDefault();
-openBook(book);
-}
-});
 
 const coverArea = document.createElement("div");
 coverArea.className = "book-cover";
@@ -153,18 +396,22 @@ const {data} = db.storage
 .getPublicUrl(book.cover_path);
 
 const img = document.createElement("img");
+
 img.src = data.publicUrl;
 img.alt = "Cover of " + book.title;
 img.loading = "lazy";
 
 img.onerror = ()=>{
+img.remove();
 coverArea.textContent = "Cover unavailable";
 };
 
 coverArea.appendChild(img);
 
 }else{
+
 coverArea.textContent = "AfriSage Book";
+
 }
 
 const info = document.createElement("div");
@@ -174,16 +421,51 @@ const title = document.createElement("h3");
 title.textContent = book.title || "Untitled Book";
 
 const author = document.createElement("p");
-author.textContent = "By " + (book.author_name || "AfriSage Author");
+author.textContent =
+"By " + (book.author_name || "AfriSage Author");
 
 const description = document.createElement("p");
-description.textContent = (book.description || "").slice(0,100);
+description.textContent =
+(book.description || "").slice(0,100);
 
-const link = document.createElement("p");
-link.className = "read-link";
-link.textContent = "View Book →";
+const price = document.createElement("p");
+price.className = "price";
 
-info.append(title,author,description,link);
+const priceKobo = Number(book.price_kobo || 0);
+
+price.textContent =
+priceKobo > 0 ? formatPrice(priceKobo) : "FREE";
+
+const actions = document.createElement("div");
+actions.className = "card-actions";
+
+const readButton = document.createElement("button");
+readButton.className = "action-btn read-btn";
+readButton.textContent = "View Book";
+
+readButton.addEventListener("click",()=>{
+openBook(book);
+});
+
+actions.appendChild(readButton);
+
+if(priceKobo > 0){
+
+const buyButton = document.createElement("button");
+
+buyButton.className = "action-btn buy-btn";
+buyButton.textContent = "Buy Now";
+
+buyButton.addEventListener("click",()=>{
+buyBook(book,buyButton);
+});
+
+actions.appendChild(buyButton);
+
+}
+
+info.append(title,author,description,price,actions);
+
 card.append(coverArea,info);
 
 return card;
@@ -191,98 +473,155 @@ return card;
 
 function displayBooks(){
 
-const search = document.getElementById("searchInput")
+const search =
+document.getElementById("searchInput")
 .value.trim().toLowerCase();
 
 const filtered = allBooks.filter(book=>{
+
 return (book.title || "").toLowerCase().includes(search) ||
 (book.author_name || "").toLowerCase().includes(search);
+
 });
 
 featured.replaceChildren();
 
 if(filtered.length===0){
+
 const empty = document.createElement("div");
-empty.className="empty-state";
-empty.textContent="No published books match your search.";
+empty.className = "empty-state";
+empty.textContent = "No published books match your search.";
+
 featured.appendChild(empty);
+
 }else{
-filtered.forEach(book=>featured.appendChild(createCard(book)));
+
+filtered.forEach(book=>{
+featured.appendChild(createCard(book));
+});
+
 }
 
-const huckBooks = allBooks.filter(book=>
-(book.author_name || "").toLowerCase().includes("huck j. mark") ||
-(book.author_name || "").toLowerCase().includes("huck j mark")
-);
+const huckCollection = allBooks.filter(book=>{
+
+const author = (book.author_name || "").toLowerCase();
+
+return author.includes("huck j. mark") ||
+author.includes("huck j mark");
+
+});
 
 huck.replaceChildren();
 
-if(huckBooks.length===0){
-const empty=document.createElement("div");
-empty.className="empty-state";
-empty.textContent="The HUCK J. MARK Collection will appear here when its books are published.";
+if(huckCollection.length===0){
+
+const empty = document.createElement("div");
+empty.className = "empty-state";
+
+empty.textContent =
+"The HUCK J. MARK Collection will appear here when its books are published.";
+
 huck.appendChild(empty);
+
 }else{
-huckBooks.forEach(book=>huck.appendChild(createCard(book)));
+
+huckCollection.forEach(book=>{
+huck.appendChild(createCard(book));
+});
+
 }
+
 }
 
 async function loadBooks(){
 
-status.textContent="Connecting to AfriSage...";
+statusText.textContent = "Connecting to AfriSage...";
 
 try{
 
-const {data,error}=await db
+const {data,error} = await db
 .from("books")
-.select("id,title,description,cover_path,author_id,status")
-.eq("status","published")
+.select("id,title,description,cover_path,author_id,status,created_at,price_kobo")
 .order("created_at",{ascending:false});
 
 if(error)throw error;
 
-const books=data || [];
+const books = (data || []).filter(book=>
+String(book.status || "").toLowerCase().trim() === "published"
+);
 
-const authorIds=[...new Set(books.map(b=>b.author_id).filter(Boolean))];
+const authorIds = [
+...new Set(books.map(book=>book.author_id).filter(Boolean))
+];
 
-let profiles=[];
+let profiles = [];
+
+/*
+Author names are loaded separately.
+If profiles cannot load, published books
+will still remain visible.
+*/
 
 if(authorIds.length){
 
-const result=await db
+try{
+
+const result = await db
 .from("profiles")
 .select("id,full_name")
 .in("id",authorIds);
 
-if(result.error)throw result.error;
-profiles=result.data || [];
+if(!result.error){
+profiles = result.data || [];
+}else{
+console.warn("Author profiles unavailable:",result.error);
 }
 
-const authorMap={};
+}catch(profileError){
 
-profiles.forEach(p=>{
-authorMap[p.id]=p.full_name;
+console.warn("Profile loading issue:",profileError);
+
+}
+
+}
+
+const authorMap = {};
+
+profiles.forEach(profile=>{
+authorMap[profile.id] = profile.full_name;
 });
 
-allBooks=books.map(book=>({
+allBooks = books.map(book=>({
+
 ...book,
-author_name:authorMap[book.author_id] || "AfriSage Author"
+
+author_name:
+authorMap[book.author_id] || "AfriSage Author"
+
 }));
 
 displayBooks();
 
-status.textContent="AfriSage Bookstore loaded successfully.";
+statusText.textContent =
+allBooks.length
+? "AfriSage Bookstore loaded successfully."
+: "No published books are currently available.";
 
 }catch(error){
 
-console.error(error);
+console.error("Book loading error:",error);
 
-featured.innerHTML='<div class="empty-state">Unable to load books. Please refresh the page.</div>';
+featured.innerHTML =
+'<div class="empty-state">Unable to load books. Please try again later.</div>';
 
-huck.innerHTML='<div class="empty-state">Collection temporarily unavailable.</div>';
+huck.innerHTML =
+'<div class="empty-state">Collection temporarily unavailable.</div>';
 
-status.textContent="There was a problem connecting to AfriSage.";
+statusText.textContent =
+"AfriSage could not connect to the bookstore.";
+
 }
+
 }
 
 document.getElementById("searchInput")
