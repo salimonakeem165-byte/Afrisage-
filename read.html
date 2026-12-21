@@ -3,178 +3,306 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AfriSage Reading Room</title>
+<meta name="theme-color" content="#111111">
+<title>AfriSage | Reading Room</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root {
-  --gold: #d6ad55;
-  --dark: #111;
-  --panel: #1b1b1b;
-  --muted: #aaa;
-  --white: #f5f1e8;
+:root{
+--gold:#d5ad55;
+--dark:#111;
+--panel:#1d1d1d;
+--text:#f5f1e8;
+--muted:#aaa;
+--paper:#f8f3e8;
+--ink:#29241d;
 }
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: #101010;
-  color: var(--white);
-  font-family: Georgia, serif;
+
+*{box-sizing:border-box}
+
+body{
+margin:0;
+background:var(--dark);
+color:var(--text);
+font-family:Georgia,serif;
+line-height:1.6;
 }
-header {
-  background: #080808;
-  border-bottom: 1px solid #393024;
-  padding: 16px 5%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+
+header{
+background:#080808;
+padding:17px 5%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:12px;
+border-bottom:1px solid #393024;
 }
-.logo {
-  color: var(--gold);
-  font-size: 24px;
-  font-weight: bold;
+
+.logo{
+color:var(--gold);
+font-size:26px;
+font-weight:bold;
+text-decoration:none;
 }
-nav a, nav button {
-  color: var(--white);
-  background: none;
-  border: 0;
-  margin-left: 12px;
-  text-decoration: none;
-  cursor: pointer;
-  font-size: 14px;
+
+nav{
+display:flex;
+gap:15px;
+flex-wrap:wrap;
 }
-button {
-  cursor: pointer;
+
+nav a,nav button{
+color:white;
+text-decoration:none;
+background:none;
+border:0;
+cursor:pointer;
+font-size:14px;
 }
-main {
-  width: min(1100px, 94%);
-  margin: 30px auto;
+
+nav a:hover{color:var(--gold)}
+
+button{cursor:pointer}
+
+main{
+width:min(1150px,94%);
+margin:30px auto;
 }
-.book-header {
-  display: flex;
-  gap: 24px;
-  align-items: center;
-  background: var(--panel);
-  padding: 22px;
-  border-radius: 12px;
-  flex-wrap: wrap;
+
+.notice{
+padding:15px;
+margin-bottom:20px;
+border-radius:8px;
+background:#20251d;
+border:1px solid #526343;
+color:#d9efc9;
 }
-.cover {
-  width: 145px;
-  height: 205px;
-  object-fit: cover;
-  border-radius: 7px;
-  background: #292929;
+
+.error{
+background:#321b1b;
+border-color:#8c4444;
+color:#ffdada;
 }
-.book-info { flex: 1; min-width: 220px; }
-h1, h2 { color: var(--gold); }
-.muted { color: var(--muted); line-height: 1.7; }
-.notice {
-  margin: 20px 0;
-  padding: 15px;
-  border-radius: 8px;
-  background: #20251d;
-  border: 1px solid #526343;
-  color: #d9efc9;
+
+.book-header{
+display:flex;
+gap:25px;
+align-items:center;
+flex-wrap:wrap;
+background:var(--panel);
+padding:25px;
+border-radius:12px;
 }
-.error {
-  background: #321b1b;
-  border-color: #8c4444;
-  color: #ffdada;
+
+.cover{
+width:160px;
+height:225px;
+object-fit:cover;
+border-radius:7px;
+background:#333;
 }
-.layout {
-  display: grid;
-  grid-template-columns: 250px 1fr;
-  gap: 22px;
-  margin-top: 25px;
+
+.book-info{flex:1;min-width:220px}
+
+h1,h2{color:var(--gold)}
+
+.book-info h1{margin:0 0 10px}
+
+.muted{color:var(--muted)}
+
+.price{
+font-size:24px;
+font-weight:bold;
+color:var(--gold);
+margin:12px 0;
 }
-.panel {
-  background: var(--panel);
-  border-radius: 10px;
-  padding: 18px;
+
+.actions{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+margin-top:15px;
 }
-.chapter-list button {
-  width: 100%;
-  text-align: left;
-  padding: 12px;
-  margin: 4px 0;
-  background: #292929;
-  color: var(--white);
-  border: 1px solid #383838;
-  border-radius: 6px;
+
+.gold-btn{
+background:var(--gold);
+color:#17120a;
+padding:12px 19px;
+border:0;
+border-radius:6px;
+font-weight:bold;
 }
-.chapter-list button.active {
-  border-color: var(--gold);
-  color: var(--gold);
+
+.gold-btn:disabled{
+opacity:.5;
+cursor:wait;
 }
-.reader {
-  background: #f8f3e8;
-  color: #26221c;
-  padding: clamp(20px, 5vw, 55px);
-  border-radius: 10px;
-  min-height: 350px;
+
+.secondary-btn{
+background:#333;
+color:white;
+padding:11px 16px;
+border:1px solid #555;
+border-radius:6px;
 }
-.reader h2 {
-  color: #8a6421;
-  text-align: center;
-  margin-bottom: 30px;
+
+.preview{
+margin-top:25px;
+background:var(--panel);
+padding:22px;
+border-radius:10px;
+text-align:center;
 }
-#chapterContent {
-  white-space: pre-wrap;
-  font-size: 19px;
-  line-height: 1.95;
-  overflow-wrap: anywhere;
+
+.preview img{
+max-width:100%;
+max-height:650px;
+object-fit:contain;
+margin-top:15px;
 }
-.reader-controls {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 25px;
-  flex-wrap: wrap;
+
+.locked{
+margin-top:25px;
+padding:25px;
+background:#251e15;
+border:1px solid #8a6421;
+border-radius:10px;
+text-align:center;
 }
-.gold-btn {
-  background: var(--gold);
-  color: #17120a;
-  padding: 12px 18px;
-  border: 0;
-  border-radius: 6px;
-  font-weight: bold;
+
+.layout{
+display:grid;
+grid-template-columns:260px 1fr;
+gap:22px;
+margin-top:25px;
 }
-.gold-btn:disabled {
-  opacity: .4;
-  cursor: not-allowed;
+
+.panel{
+background:var(--panel);
+padding:18px;
+border-radius:10px;
 }
-.secondary-btn {
-  background: #333;
-  color: white;
-  padding: 12px 18px;
-  border: 1px solid #555;
-  border-radius: 6px;
+
+.chapter-search{
+width:100%;
+padding:11px;
+margin:12px 0;
+border-radius:5px;
+border:1px solid #555;
+background:#111;
+color:white;
 }
-.preview {
-  margin-top: 22px;
-  text-align: center;
+
+.chapter-list button{
+display:block;
+width:100%;
+text-align:left;
+padding:11px;
+margin:5px 0;
+background:#292929;
+color:white;
+border:1px solid #383838;
+border-radius:6px;
 }
-.preview img {
-  display: block;
-  max-width: 100%;
-  max-height: 650px;
-  object-fit: contain;
-  margin: 15px auto;
-  border-radius: 5px;
+
+.chapter-list button.active{
+border-color:var(--gold);
+color:var(--gold);
 }
-footer {
-  text-align: center;
-  color: var(--muted);
-  padding: 30px 10px;
+
+.reader{
+background:var(--paper);
+color:var(--ink);
+padding:clamp(20px,5vw,55px);
+border-radius:10px;
+min-height:450px;
 }
-@media(max-width:750px) {
-  .layout { grid-template-columns: 1fr; }
-  .cover { width: 115px; height: 165px; }
-  #chapterContent { font-size: 17px; }
-  nav a, nav button { margin-left: 5px; }
+
+.reader h2{
+color:#8a6421;
+text-align:center;
+margin-bottom:25px;
+}
+
+#chapterContent{
+white-space:pre-wrap;
+font-size:19px;
+line-height:1.95;
+overflow-wrap:anywhere;
+}
+
+.reader-tools{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+flex-wrap:wrap;
+margin-bottom:25px;
+}
+
+.reader-tools button{
+padding:8px 12px;
+border:1px solid #aaa;
+background:#fff;
+border-radius:5px;
+}
+
+.reader-controls{
+display:flex;
+justify-content:space-between;
+gap:10px;
+flex-wrap:wrap;
+margin-top:30px;
+}
+
+.progress-track{
+height:7px;
+background:#444;
+border-radius:10px;
+overflow:hidden;
+margin-top:12px;
+}
+
+.progress-bar{
+height:100%;
+width:0;
+background:var(--gold);
+}
+
+footer{
+text-align:center;
+color:var(--muted);
+padding:35px 10px;
+margin-top:40px;
+}
+
+body.light-mode{
+background:#eee9dc;
+color:#222;
+}
+
+body.light-mode header,
+body.light-mode .panel,
+body.light-mode .book-header{
+background:#fff;
+color:#222;
+}
+
+body.light-mode nav a{
+color:#222;
+}
+
+body.light-mode .reader{
+background:white;
+}
+
+@media(max-width:750px){
+.layout{grid-template-columns:1fr}
+.cover{width:120px;height:170px}
+#chapterContent{font-size:17px}
+nav{gap:9px}
 }
 </style>
 </head>
@@ -182,329 +310,730 @@ footer {
 <body>
 
 <header>
-  <div class="logo">AfriSage</div>
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="books.html">Bookstore</a>
-    <a href="Authors.html">Authors</a>
-    <a href="account.html">Account</a>
-    <button id="signOutBtn" type="button" hidden>Sign out</button>
-  </nav>
+<a href="index.html" class="logo">AfriSage</a>
+
+<nav>
+<a href="index.html">Home</a>
+<a href="books.html">Bookstore</a>
+<a href="Authors.html">Authors</a>
+<a href="account.html">Account</a>
+<button id="signOutBtn" hidden>Sign out</button>
+</nav>
 </header>
 
 <main>
-  <div id="statusMessage" class="notice">Opening your Reading Room...</div>
 
-  <section id="bookHeader" class="book-header" hidden>
-    <img id="bookCover" class="cover" alt="Book cover">
-    <div class="book-info">
-      <h1 id="bookTitle"></h1>
-      <p id="bookDescription" class="muted"></p>
-      <p id="accessLabel" class="muted"></p>
-    </div>
-  </section>
+<div id="statusMessage" class="notice">
+Opening your AfriSage Reading Room...
+</div>
 
-  <section id="previewSection" class="preview" hidden>
-    <h2>Free First-Page Preview</h2>
-    <img id="previewImage" alt="First-page book preview">
-  </section>
+<section id="bookHeader" class="book-header" hidden>
 
-  <section id="readingArea" hidden>
-    <div class="layout">
-      <aside class="panel">
-        <h2>Contents</h2>
-        <p class="muted">Choose a chapter to begin reading.</p>
-        <div id="chapterList" class="chapter-list"></div>
-        <p id="progressText" class="muted"></p>
-      </aside>
+<img id="bookCover" class="cover" alt="Book cover">
 
-      <section class="reader">
-        <h2 id="chapterTitle">Select a chapter</h2>
-        <div id="chapterContent"></div>
+<div class="book-info">
 
-        <div class="reader-controls">
-          <button id="previousBtn" class="secondary-btn" type="button">
-            ← Previous
-          </button>
-          <button id="nextBtn" class="gold-btn" type="button">
-            Next Chapter →
-          </button>
-        </div>
-      </section>
-    </div>
-  </section>
+<h1 id="bookTitle"></h1>
 
-  <section id="lockedSection" class="notice error" hidden>
-    <h2>Full Book Locked</h2>
-    <p>
-      You can read the free preview. To access the complete book,
-      sign in and purchase reading access.
-    </p>
-    <a href="account.html" style="color:#ffd27b">Sign in to AfriSage</a>
-  </section>
+<p id="bookAuthor" class="muted"></p>
+
+<p id="bookDescription" class="muted"></p>
+
+<div class="price" id="bookPrice"></div>
+
+<p id="accessLabel" class="muted"></p>
+
+<div class="actions">
+
+<button id="buyButton" class="gold-btn" hidden>
+Buy Now
+</button>
+
+<button id="continueButton" class="secondary-btn" hidden>
+Continue Reading
+</button>
+
+</div>
+
+</div>
+</section>
+
+<section id="previewSection" class="preview" hidden>
+
+<h2>Free First-Page Preview</h2>
+
+<p class="muted">
+Read the opening page before deciding to purchase.
+</p>
+
+<img id="previewImage" alt="Free book preview">
+
+</section>
+
+<section id="lockedSection" class="locked" hidden>
+
+<h2>Continue Your Story</h2>
+
+<p>
+This book is protected by AfriSage.
+Purchase reading access to enjoy the complete story.
+</p>
+
+<button id="lockedBuyButton" class="gold-btn">
+Purchase This Book
+</button>
+
+</section>
+
+<section id="readingArea" hidden>
+
+<div class="layout">
+
+<aside class="panel">
+
+<h2>Contents</h2>
+
+<p class="muted">Find and select a chapter.</p>
+
+<input
+type="search"
+id="chapterSearch"
+class="chapter-search"
+placeholder="Search chapters..."
+>
+
+<div id="chapterList" class="chapter-list"></div>
+
+<p id="progressText" class="muted"></p>
+
+<div class="progress-track">
+<div id="progressBar" class="progress-bar"></div>
+</div>
+
+</aside>
+
+<section class="reader">
+
+<div class="reader-tools">
+
+<button id="decreaseFont">A−</button>
+
+<span>Reading Settings</span>
+
+<button id="increaseFont">A+</button>
+
+<button id="themeButton">Night / Light</button>
+
+</div>
+
+<h2 id="chapterTitle">Select a chapter</h2>
+
+<div id="chapterContent">
+Your story will appear here.
+</div>
+
+<div class="reader-controls">
+
+<button id="previousBtn" class="secondary-btn">
+← Previous
+</button>
+
+<button id="nextBtn" class="gold-btn">
+Next Chapter →
+</button>
+
+</div>
+
+</section>
+
+</div>
+
+</section>
+
 </main>
 
 <footer>
-  AfriSage — Where Stories Live, Knowledge Travels.
-  <br>Respect authors. Respect copyright.
+<strong>AfriSage</strong>
+<br>
+Where Stories Live, Knowledge Travels.
+<br>
+Respect authors. Respect copyright.
 </footer>
 
 <script>
-const SUPABASE_URL = "https://hwepbiptkyyclolujwss.supabase.co";
-const SUPABASE_KEY = "sb_publishable_r224RF354eCJGM0qs_bJ5g_t084YO8_";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL =
+"https://hwepbiptkyyclolujwss.supabase.co";
 
-const params = new URLSearchParams(window.location.search);
+const SUPABASE_KEY =
+"sb_publishable_r224RF354eCJGM0qs_bJ5g_t084YO8_";
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+const params = new URLSearchParams(location.search);
 const bookId = params.get("id");
+
+const $ = id => document.getElementById(id);
 
 let currentBook = null;
 let currentUser = null;
 let chapters = [];
 let currentIndex = 0;
-let checkingAccess = false;
+let fontSize = 19;
+let hasAccess = false;
 
-const $ = id => document.getElementById(id);
+function message(text,error=false){
 
-function message(text, error = false) {
-  $("statusMessage").textContent = text;
-  $("statusMessage").className = error ? "notice error" : "notice";
-  $("statusMessage").hidden = false;
+$("statusMessage").textContent=text;
+
+$("statusMessage").className =
+error ? "notice error" : "notice";
+
+$("statusMessage").hidden=false;
+
 }
 
-function publicCoverUrl(path) {
-  if (!path) return "";
-  if (path.startsWith("http")) return path;
+function formatPrice(kobo){
 
-  const { data } = db.storage
-    .from("book-covers")
-    .getPublicUrl(path);
+return new Intl.NumberFormat("en-NG",{
+style:"currency",
+currency:"NGN",
+maximumFractionDigits:2
+}).format(Number(kobo)/100);
 
-  return data.publicUrl;
 }
 
-async function loadBook() {
-  if (!bookId) {
-    message("No book was selected. Please open a book from the Bookstore.", true);
-    return;
-  }
+function publicFile(path,bucket){
 
-  const { data, error } = await db
-    .from("books")
-    .select("id,title,description,cover_path,preview_path,author_id,status")
-    .eq("id", bookId)
-    .eq("status", "published")
-    .maybeSingle();
+if(!path)return "";
 
-  if (error || !data) {
-    message("This book could not be found or is not published.", true);
-    return;
-  }
+if(path.startsWith("http"))return path;
 
-  currentBook = data;
+return db.storage
+.from(bucket)
+.getPublicUrl(path).data.publicUrl;
 
-  $("bookTitle").textContent = data.title;
-  $("bookDescription").textContent = data.description || "";
-  $("bookHeader").hidden = false;
-
-  const cover = publicCoverUrl(data.cover_path);
-  if (cover) {
-    $("bookCover").src = cover;
-  } else {
-    $("bookCover").hidden = true;
-  }
-
-  if (data.preview_path) {
-    const preview = publicCoverUrl(data.preview_path);
-    $("previewImage").src = preview;
-    $("previewSection").hidden = false;
-
-    $("previewImage").onerror = () => {
-      $("previewSection").hidden = true;
-    };
-  }
 }
 
-async function getCurrentUser() {
-  const { data, error } = await db.auth.getUser();
-  if (error) return null;
-  return data.user || null;
+async function getUser(){
+
+const {data,error}=await db.auth.getUser();
+
+if(error)return null;
+
+return data.user || null;
+
 }
 
-async function hasPaidAccess() {
-  if (!currentUser) return false;
+async function loadBook(){
 
-  const { data, error } = await db
-    .from("book_purchases")
-    .select("id")
-    .eq("book_id", bookId)
-    .eq("reader_id", currentUser.id)
-    .eq("status", "paid")
-    .limit(1);
+if(!bookId){
 
-  if (error) {
-    console.error("Purchase access check:", error);
-    return false;
-  }
+message("No book selected. Please return to the bookstore.",true);
+return false;
 
-  return !!(data && data.length);
 }
 
-async function loadChapters() {
-  const { data, error } = await db
-    .from("chapters")
-    .select("id,chapter_number,chapter_title,content")
-    .eq("book_id", bookId)
-    .order("chapter_number", { ascending: true });
+const {data,error}=await db
+.from("books")
+.select("*")
+.eq("id",bookId)
+.eq("status","published")
+.maybeSingle();
 
-  if (error) {
-    console.error("Chapter loading error:", error);
-    message("We could not load the chapters. Please refresh and try again.", true);
-    return false;
-  }
+if(error || !data){
 
-  chapters = data || [];
+console.error(error);
 
-  if (!chapters.length) {
-    message("Your reading access is active, but no chapters have been added to this book yet.");
-    return false;
-  }
+message("This book could not be found or is not published.",true);
 
-  return true;
+return false;
+
 }
 
-function progressKey() {
-  return "afrisage_progress_" + bookId +
-    (currentUser ? "_" + currentUser.id : "_guest");
+currentBook=data;
+
+$("bookHeader").hidden=false;
+
+$("bookTitle").textContent=data.title || "Untitled Book";
+
+$("bookDescription").textContent=data.description || "";
+
+const coverUrl=publicFile(data.cover_path,"book-covers");
+
+if(coverUrl){
+
+$("bookCover").src=coverUrl;
+
+$("bookCover").onerror=()=>{
+$("bookCover").hidden=true;
+};
+
+}else{
+
+$("bookCover").hidden=true;
+
 }
 
-function saveProgress() {
-  localStorage.setItem(progressKey(), String(currentIndex));
-  $("progressText").textContent =
-    "Reading progress: Chapter " + (currentIndex + 1) +
-    " of " + chapters.length;
+const price=Number(data.price_kobo || 0);
+
+$("bookPrice").textContent =
+price > 0 ? formatPrice(price) : "FREE";
+
+const {data:profile}=await db
+.from("profiles")
+.select("full_name")
+.eq("id",data.author_id)
+.maybeSingle();
+
+$("bookAuthor").textContent =
+"By " + (profile?.full_name || "AfriSage Author");
+
+if(data.preview_path){
+
+const previewUrl=publicFile(
+data.preview_path,
+"book-covers"
+);
+
+$("previewImage").src=previewUrl;
+
+$("previewSection").hidden=false;
+
+$("previewImage").onerror=()=>{
+$("previewSection").hidden=true;
+};
+
 }
 
-function showChapter(index) {
-  if (index < 0 || index >= chapters.length) return;
+return true;
 
-  currentIndex = index;
-  const chapter = chapters[index];
-
-  $("chapterTitle").textContent =
-    chapter.chapter_title || ("Chapter " + chapter.chapter_number);
-
-  $("chapterContent").textContent = chapter.content || "";
-
-  document.querySelectorAll("#chapterList button").forEach((button, i) => {
-    button.classList.toggle("active", i === index);
-  });
-
-  $("previousBtn").disabled = index === 0;
-  $("nextBtn").disabled = index === chapters.length - 1;
-
-  saveProgress();
-
-  window.scrollTo({ top: $("readingArea").offsetTop - 15, behavior: "smooth" });
 }
 
-function buildContents() {
-  $("chapterList").innerHTML = "";
+async function checkPurchase(){
 
-  chapters.forEach((chapter, index) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent =
-      "Chapter " + chapter.chapter_number + ": " +
-      (chapter.chapter_title || "Untitled");
+if(!currentUser)return false;
 
-    button.addEventListener("click", () => showChapter(index));
-    $("chapterList").appendChild(button);
-  });
+const {data,error}=await db
+.from("book_purchases")
+.select("id")
+.eq("book_id",bookId)
+.eq("user_id",currentUser.id)
+.eq("status","paid")
+.limit(1);
 
-  const saved = Number(localStorage.getItem(progressKey()));
-  const start = Number.isInteger(saved) && saved >= 0 && saved < chapters.length
-    ? saved : 0;
+if(error){
 
-  showChapter(start);
+console.error("Purchase verification error:",error);
+
+return false;
+
 }
 
-async function checkBookAccess() {
-  if (checkingAccess || !currentBook) return;
-  checkingAccess = true;
+return !!(data && data.length);
 
-  try {
-    currentUser = await getCurrentUser();
-
-    if (currentUser) {
-      $("signOutBtn").hidden = false;
-    }
-
-    const isAuthor = !!(
-      currentUser &&
-      currentUser.id === currentBook.author_id
-    );
-
-    const isPaid = isAuthor ? false : await hasPaidAccess();
-
-    if (isAuthor || isPaid) {
-      $("lockedSection").hidden = true;
-      $("accessLabel").textContent = isAuthor
-        ? "Your reading access is active — Author access."
-        : "Your reading access is active — Purchased access.";
-
-      message(isAuthor
-        ? "Your reading access is active."
-        : "Your purchased reading access is active.");
-
-      const loaded = await loadChapters();
-
-      if (loaded) {
-        buildContents();
-        $("readingArea").hidden = false;
-      }
-
-    } else {
-      $("readingArea").hidden = true;
-      $("lockedSection").hidden = false;
-      $("accessLabel").textContent = "Free preview available. Full book requires purchase.";
-      message("You can view the free preview. Full reading access requires a purchase.");
-    }
-  } finally {
-    checkingAccess = false;
-  }
 }
 
-$("previousBtn").addEventListener("click", () => {
-  showChapter(currentIndex - 1);
+async function verifyReturnedPayment(){
+
+const reference =
+params.get("reference") ||
+params.get("trxref");
+
+if(!reference)return false;
+
+message("Verifying your Paystack payment. Please wait...");
+
+try{
+
+const {data,error}=await db.functions.invoke(
+"clever-service",
+{
+body:{
+action:"verify",
+reference:reference
+}
+}
+);
+
+if(error){
+
+console.error(error);
+
+throw new Error("Payment verification could not be completed.");
+
+}
+
+if(!data?.success){
+
+throw new Error(
+data?.error || "Payment has not yet been confirmed."
+);
+
+}
+
+message("Payment confirmed! Your book is now unlocked.");
+
+const cleanUrl =
+location.pathname + "?id=" + encodeURIComponent(bookId);
+
+history.replaceState({},document.title,cleanUrl);
+
+return true;
+
+}catch(error){
+
+console.error(error);
+
+message(
+error.message || "We could not verify your payment. Please try again.",
+true
+);
+
+return false;
+
+}
+
+}
+
+async function purchaseBook(button){
+
+if(!currentUser){
+
+alert("Please sign in before purchasing this book.");
+
+location.href="account.html";
+
+return;
+
+}
+
+button.disabled=true;
+button.textContent="Preparing payment...";
+
+try{
+
+const {data,error}=await db.functions.invoke(
+"clever-service",
+{
+body:{
+action:"initialize",
+book_id:bookId
+}
+}
+);
+
+if(error){
+
+console.error(error);
+
+throw new Error("Could not connect to AfriSage payment service.");
+
+}
+
+if(!data?.authorization_url){
+
+throw new Error(
+data?.error || "Payment could not be started."
+);
+
+}
+
+location.href=data.authorization_url;
+
+}catch(error){
+
+console.error(error);
+
+alert(error.message || "Payment could not be started.");
+
+button.disabled=false;
+button.textContent="Buy Now";
+
+}
+
+}
+
+async function loadChapters(){
+
+const {data,error}=await db
+.from("chapters")
+.select("id,chapter_number,chapter_title,content")
+.eq("book_id",bookId)
+.order("chapter_number",{ascending:true});
+
+if(error){
+
+console.error(error);
+
+message("Unable to load chapters. Please try again.",true);
+
+return false;
+
+}
+
+chapters=data || [];
+
+if(!chapters.length){
+
+message("Reading access is active, but no chapters have been added yet.");
+
+return false;
+
+}
+
+return true;
+
+}
+
+function progressKey(){
+
+return "afrisage_progress_" + bookId +
+(currentUser ? "_" + currentUser.id : "_guest");
+
+}
+
+function saveProgress(){
+
+localStorage.setItem(progressKey(),String(currentIndex));
+
+$("progressText").textContent =
+"Chapter " + (currentIndex+1) +
+" of " + chapters.length;
+
+$("progressBar").style.width =
+((currentIndex+1)/chapters.length*100)+"%";
+
+}
+
+function showChapter(index){
+
+if(index<0 || index>=chapters.length)return;
+
+currentIndex=index;
+
+const chapter=chapters[index];
+
+$("chapterTitle").textContent =
+chapter.chapter_title ||
+("Chapter "+chapter.chapter_number);
+
+$("chapterContent").textContent =
+chapter.content || "";
+
+document.querySelectorAll("#chapterList button")
+.forEach((button,i)=>{
+
+button.classList.toggle("active",i===index);
+
 });
 
-$("nextBtn").addEventListener("click", () => {
-  showChapter(currentIndex + 1);
-});
+$("previousBtn").disabled=index===0;
 
-$("signOutBtn").addEventListener("click", async () => {
-  await db.auth.signOut();
-  window.location.reload();
-});
+$("nextBtn").disabled=index===chapters.length-1;
 
-async function startReadingRoom() {
-  await loadBook();
+saveProgress();
 
-  if (!currentBook) return;
-
-  await checkBookAccess();
 }
 
-db.auth.onAuthStateChange((event) => {
-  if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") {
-    setTimeout(() => {
-      checkBookAccess();
-    }, 300);
-  }
+function buildChapterList(){
+
+$("chapterList").replaceChildren();
+
+chapters.forEach((chapter,index)=>{
+
+const button=document.createElement("button");
+
+button.type="button";
+
+button.textContent =
+"Chapter "+chapter.chapter_number+
+": "+(chapter.chapter_title || "Untitled");
+
+button.addEventListener("click",()=>{
+showChapter(index);
 });
 
-startReadingRoom();
+$("chapterList").appendChild(button);
+
+});
+
+const saved=Number(localStorage.getItem(progressKey()));
+
+const start =
+Number.isInteger(saved) &&
+saved>=0 &&
+saved<chapters.length
+? saved : 0;
+
+showChapter(start);
+
+}
+
+async function checkAccess(){
+
+currentUser=await getUser();
+
+if(currentUser){
+
+$("signOutBtn").hidden=false;
+
+}
+
+const price=Number(currentBook.price_kobo || 0);
+
+const isAuthor =
+!!currentUser &&
+currentUser.id===currentBook.author_id;
+
+const isFree=price<=0;
+
+const paid=isAuthor ? false : await checkPurchase();
+
+hasAccess=isFree || isAuthor || paid;
+
+if(hasAccess){
+
+$("lockedSection").hidden=true;
+
+$("buyButton").hidden=true;
+
+$("continueButton").hidden=false;
+
+$("accessLabel").textContent =
+isAuthor ? "Author reading access." :
+isFree ? "Free book — Full reading access." :
+"Purchased — Full reading access.";
+
+const loaded=await loadChapters();
+
+if(loaded){
+
+$("readingArea").hidden=false;
+
+buildChapterList();
+
+}
+
+}else{
+
+$("readingArea").hidden=true;
+
+$("lockedSection").hidden=false;
+
+$("buyButton").hidden=false;
+
+$("accessLabel").textContent =
+"Free preview available. Purchase required for full access.";
+
+}
+
+}
+
+$("buyButton").addEventListener("click",()=>{
+purchaseBook($("buyButton"));
+});
+
+$("lockedBuyButton").addEventListener("click",()=>{
+purchaseBook($("lockedBuyButton"));
+});
+
+$("continueButton").addEventListener("click",()=>{
+
+$("readingArea").scrollIntoView({behavior:"smooth"});
+
+});
+
+$("previousBtn").addEventListener("click",()=>{
+showChapter(currentIndex-1);
+});
+
+$("nextBtn").addEventListener("click",()=>{
+showChapter(currentIndex+1);
+});
+
+$("chapterSearch").addEventListener("input",event=>{
+
+const search=event.target.value.toLowerCase();
+
+document.querySelectorAll("#chapterList button")
+.forEach(button=>{
+
+button.hidden=!button.textContent.toLowerCase().includes(search);
+
+});
+
+});
+
+$("increaseFont").addEventListener("click",()=>{
+
+fontSize=Math.min(fontSize+1,30);
+
+$("chapterContent").style.fontSize=fontSize+"px";
+
+});
+
+$("decreaseFont").addEventListener("click",()=>{
+
+fontSize=Math.max(fontSize-1,14);
+
+$("chapterContent").style.fontSize=fontSize+"px";
+
+});
+
+$("themeButton").addEventListener("click",()=>{
+
+document.body.classList.toggle("light-mode");
+
+});
+
+$("signOutBtn").addEventListener("click",async()=>{
+
+await db.auth.signOut();
+
+location.reload();
+
+});
+
+async function start(){
+
+if(!await loadBook())return;
+
+currentUser=await getUser();
+
+const reference =
+params.get("reference") ||
+params.get("trxref");
+
+if(reference){
+
+await verifyReturnedPayment();
+
+}
+
+await checkAccess();
+
+}
+
+db.auth.onAuthStateChange((event)=>{
+
+if(event==="SIGNED_IN" || event==="SIGNED_OUT"){
+
+setTimeout(()=>{
+
+checkAccess();
+
+},500);
+
+}
+
+});
+
+start();
+
 </script>
 
 </body>
