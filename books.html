@@ -384,104 +384,6 @@ window.location.href =
 "read.html?id=" + encodeURIComponent(book.id);
 
 }
-
-
-/* PAYMENT CONNECTION */
-
-async function buyBook(book,button){
-
-button.disabled = true;
-button.textContent = "Preparing payment...";
-
-try{
-
-const {data:sessionData,error:sessionError} =
-await db.auth.getSession();
-
-if(sessionError) throw sessionError;
-
-let session = sessionData.session;
-
-if(!session){
-
-alert("Please sign in to purchase this book.");
-
-window.location.href = "account.html";
-
-return;
-
-}
-
-
-/* REFRESH LOGIN SESSION IF NEEDED */
-
-if(
-session.expires_at &&
-Date.now() >= session.expires_at * 1000 - 30000
-){
-
-const {data:refreshData,error:refreshError} =
-await db.auth.refreshSession();
-
-if(refreshError) throw refreshError;
-
-session = refreshData.session;
-
-if(!session){
-
-throw new Error(
-"Your login session has expired. Please sign in again."
-);
-
-}
-
-}
-
-
-/* PAYMENT SERVER ADDRESS */
-
-const endpoint =
-SUPABASE_URL + "/functions/v1/" + PAYMENT_FUNCTION;
-
-
-/* SEND PAYMENT REQUEST */
-
-const response = await fetch(endpoint,{
-
-method:"POST",
-
-headers:{
-"Content-Type":"application/json",
-"apikey":SUPABASE_KEY,
-"Authorization":"Bearer " + session.access_token
-},
-
-body:JSON.stringify({
-
-action:"initialize",
-
-book_id:book.id
-
-})
-
-});
-
-
-/* READ SERVER RESPONSE */
-
-const responseText = await response.text();
-
-let result;
-
-try{
-
-result = JSON.parse(responseText);
-
-}catch{
-
-result = {error:responseText};
-
-}
 /* PAYMENT CONNECTION */
 
 async function buyBook(book, button) {
@@ -490,7 +392,8 @@ async function buyBook(book, button) {
     button.textContent = "Preparing payment...";
 
     try {
-    const { data: sessionData, error: sessionError } =
+
+        const { data: sessionData, error: sessionError } =
             await db.auth.getSession();
 
         if (sessionError) throw sessionError;
@@ -526,20 +429,16 @@ async function buyBook(book, button) {
             SUPABASE_URL + "/functions/v1/" + PAYMENT_FUNCTION;
 
         const response = await fetch(endpoint, {
-
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json",
                 "apikey": SUPABASE_KEY,
                 "Authorization": "Bearer " + session.access_token
             },
-
             body: JSON.stringify({
                 action: "initialize",
                 book_id: book.id
             })
-
         });
 
         const responseText = await response.text();
@@ -587,345 +486,249 @@ async function buyBook(book, button) {
 
         button.disabled = false;
         button.textContent = "Buy Now";
-
     }
-  /* CREATE BOOK CARD */
-
-function createCard(book){
-
-const card = document.createElement("article");
-
-card.className = "book-card";
-
-
-const coverArea = document.createElement("div");
-
-coverArea.className = "book-cover";
-
-
-if(book.cover_path){
-
-const {data} = db.storage
-.from("book-covers")
-.getPublicUrl(book.cover_path);
-
-const img = document.createElement("img");
-
-img.src = data.publicUrl;
-
-img.alt = "Cover of " + book.title;
-
-img.loading = "lazy";
-
-img.onerror = ()=>{
-
-img.remove();
-
-coverArea.textContent = "Cover unavailable";
-
-};
-
-coverArea.appendChild(img);
-
-}else{
-
-coverArea.textContent = "AfriSage Book";
-
 }
 
 
-const info = document.createElement("div");
+/* CREATE BOOK CARD */
 
-info.className = "book-info";
+function createCard(book) {
 
+    const card = document.createElement("article");
+    card.className = "book-card";
 
-const title = document.createElement("h3");
+    const coverArea = document.createElement("div");
+    coverArea.className = "book-cover";
 
-title.textContent = book.title || "Untitled Book";
+    if (book.cover_path) {
 
+        const { data } = db.storage
+            .from("book-covers")
+            .getPublicUrl(book.cover_path);
 
-const author = document.createElement("p");
+        const img = document.createElement("img");
 
-author.textContent =
-"By " + (book.author_name || "AfriSage Author");
+        img.src = data.publicUrl;
+        img.alt = "Cover of " + book.title;
+        img.loading = "lazy";
 
+        img.onerror = () => {
+            img.remove();
+            coverArea.textContent = "Cover unavailable";
+        };
 
-const description = document.createElement("p");
+        coverArea.appendChild(img);
 
-description.textContent =
-(book.description || "").slice(0,100);
+    } else {
+        coverArea.textContent = "AfriSage Book";
+    }
 
+    const info = document.createElement("div");
+    info.className = "book-info";
 
-const price = document.createElement("p");
+    const title = document.createElement("h3");
+    title.textContent = book.title || "Untitled Book";
 
-price.className = "price";
+    const author = document.createElement("p");
+    author.textContent =
+        "By " + (book.author_name || "AfriSage Author");
 
-const priceKobo = Number(book.price_kobo || 0);
+    const description = document.createElement("p");
+    description.textContent =
+        (book.description || "").slice(0, 100);
 
-price.textContent =
-priceKobo > 0 ? formatPrice(priceKobo) : "FREE";
+    const price = document.createElement("p");
+    price.className = "price";
 
+    const priceKobo = Number(book.price_kobo || 0);
 
-const actions = document.createElement("div");
+    price.textContent =
+        priceKobo > 0 ? formatPrice(priceKobo) : "FREE";
 
-actions.className = "card-actions";
+    const actions = document.createElement("div");
+    actions.className = "card-actions";
 
+    const readButton = document.createElement("button");
+    readButton.className = "action-btn read-btn";
+    readButton.textContent = "View Book";
 
-const readButton = document.createElement("button");
+    readButton.addEventListener("click", () => openBook(book));
 
-readButton.className = "action-btn read-btn";
+    actions.appendChild(readButton);
 
-readButton.textContent = "View Book";
+    if (priceKobo > 0) {
 
-readButton.addEventListener("click",()=>openBook(book));
+        const buyButton = document.createElement("button");
 
-actions.appendChild(readButton);
+        buyButton.className = "action-btn buy-btn";
+        buyButton.textContent = "Buy Now";
 
+        buyButton.addEventListener("click", () => {
+            buyBook(book, buyButton);
+        });
 
-if(priceKobo > 0){
+        actions.appendChild(buyButton);
+    }
 
-const buyButton = document.createElement("button");
+    info.append(
+        title,
+        author,
+        description,
+        price,
+        actions
+    );
 
-buyButton.className = "action-btn buy-btn";
+    card.append(coverArea, info);
 
-buyButton.textContent = "Buy Now";
-
-buyButton.addEventListener("click",()=>{
-
-buyBook(book,buyButton);
-
-});
-
-actions.appendChild(buyButton);
-
-}
-
-
-info.append(
-title,
-author,
-description,
-price,
-actions
-);
-
-card.append(
-coverArea,
-info
-);
-
-return card;
-
+    return card;
 }
 
 
 /* DISPLAY BOOKS */
 
-function displayBooks(){
+function displayBooks() {
 
-const search = document.getElementById("searchInput")
-.value.trim().toLowerCase();
+    const search = document.getElementById("searchInput")
+        .value.trim().toLowerCase();
 
+    const filtered = allBooks.filter(book =>
+        (book.title || "").toLowerCase().includes(search) ||
+        (book.author_name || "").toLowerCase().includes(search)
+    );
 
-const filtered = allBooks.filter(book=>
+    featured.replaceChildren();
 
-(book.title || "").toLowerCase().includes(search) ||
+    if (filtered.length === 0) {
 
-(book.author_name || "").toLowerCase().includes(search)
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "No published books match your search.";
 
-);
+        featured.appendChild(empty);
 
+    } else {
 
-featured.replaceChildren();
+        filtered.forEach(book => {
+            featured.appendChild(createCard(book));
+        });
+    }
 
+    /* HUCK J. MARK COLLECTION */
 
-if(filtered.length === 0){
+    const huckCollection = allBooks.filter(book => {
 
-const empty = document.createElement("div");
+        const author = (book.author_name || "").toLowerCase();
 
-empty.className = "empty-state";
+        return author.includes("huck j. mark") ||
+            author.includes("huck j mark");
+    });
 
-empty.textContent =
-"No published books match your search.";
+    huck.replaceChildren();
 
-featured.appendChild(empty);
+    if (huckCollection.length === 0) {
 
-}else{
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
 
-filtered.forEach(book=>{
+        empty.textContent =
+            "The HUCK J. MARK Collection will appear here when its books are published.";
 
-featured.appendChild(createCard(book));
+        huck.appendChild(empty);
 
-});
+    } else {
 
-}
-
-
-/* HUCK J. MARK COLLECTION */
-
-const huckCollection = allBooks.filter(book=>{
-
-const author = (book.author_name || "").toLowerCase();
-
-return author.includes("huck j. mark") ||
-author.includes("huck j mark");
-
-});
-
-
-huck.replaceChildren();
-
-
-if(huckCollection.length === 0){
-
-const empty = document.createElement("div");
-
-empty.className = "empty-state";
-
-empty.textContent =
-"The HUCK J. MARK Collection will appear here when its books are published.";
-
-huck.appendChild(empty);
-
-}else{
-
-huckCollection.forEach(book=>{
-
-huck.appendChild(createCard(book));
-
-});
-
-}
-
+        huckCollection.forEach(book => {
+            huck.appendChild(createCard(book));
+        });
+    }
 }
 
 
 /* LOAD PUBLISHED BOOKS */
 
-async function loadBooks(){
+async function loadBooks() {
 
-statusText.textContent = "Connecting to AfriSage...";
+    statusText.textContent = "Connecting to AfriSage...";
 
-try{
+    try {
 
-const {data,error} = await db
+        const { data, error } = await db
+            .from("books")
+            .select(
+                "id,title,description,cover_path,author_id,status,created_at,price_kobo"
+            )
+            .order("created_at", { ascending: false });
 
-.from("books")
+        if (error) throw error;
 
-.select(
-"id,title,description,cover_path,author_id,status,created_at,price_kobo"
-)
+        const books = (data || []).filter(book =>
+            String(book.status || "").toLowerCase().trim() === "published"
+        );
 
-.order("created_at",{ascending:false});
+        const authorIds = [...new Set(
+            books.map(book => book.author_id).filter(Boolean)
+        )];
 
+        let profiles = [];
 
-if(error) throw error;
+        if (authorIds.length) {
 
+            const result = await db
+                .from("profiles")
+                .select("id,full_name")
+                .in("id", authorIds);
 
-const books = (data || []).filter(book=>
+            if (!result.error) {
+                profiles = result.data || [];
+            } else {
+                console.warn(
+                    "Author profiles unavailable:",
+                    result.error
+                );
+            }
+        }
 
-String(book.status || "").toLowerCase().trim() === "published"
+        const authorMap = {};
 
-);
+        profiles.forEach(profile => {
+            authorMap[profile.id] = profile.full_name;
+        });
 
+        allBooks = books.map(book => ({
+            ...book,
+            author_name:
+                authorMap[book.author_id] || "AfriSage Author"
+        }));
 
-const authorIds = [...new Set(
+        displayBooks();
 
-books.map(book=>book.author_id).filter(Boolean)
+        statusText.textContent = allBooks.length
+            ? "AfriSage Bookstore loaded successfully."
+            : "No published books are currently available.";
 
-)];
+    } catch (error) {
 
+        console.error("Book loading error:", error);
 
-let profiles = [];
+        featured.innerHTML =
+            '<div class="empty-state">Unable to load books. Please try again later.</div>';
 
+        huck.innerHTML =
+            '<div class="empty-state">Collection temporarily unavailable.</div>';
 
-if(authorIds.length){
-
-const result = await db
-
-.from("profiles")
-
-.select("id,full_name")
-
-.in("id",authorIds);
-
-
-if(!result.error){
-
-profiles = result.data || [];
-
-}else{
-
-console.warn(
-"Author profiles unavailable:",
-result.error
-);
-
-}
-
-}
-
-
-const authorMap = {};
-
-profiles.forEach(profile=>{
-
-authorMap[profile.id] = profile.full_name;
-
-});
-
-
-allBooks = books.map(book=>({
-
-...book,
-
-author_name:
-authorMap[book.author_id] || "AfriSage Author"
-
-}));
-
-
-displayBooks();
-
-
-statusText.textContent = allBooks.length
-
-? "AfriSage Bookstore loaded successfully."
-
-: "No published books are currently available.";
-
-
-}catch(error){
-
-console.error("Book loading error:",error);
-
-
-featured.innerHTML =
-'<div class="empty-state">Unable to load books. Please try again later.</div>';
-
-
-huck.innerHTML =
-'<div class="empty-state">Collection temporarily unavailable.</div>';
-
-
-statusText.textContent =
-"AfriSage could not connect to the bookstore.";
-
-}
-
+        statusText.textContent =
+            "AfriSage could not connect to the bookstore.";
+    }
 }
 
 
 /* SEARCH */
 
 document.getElementById("searchInput")
-
-.addEventListener("input",displayBooks);
-
+    .addEventListener("input", displayBooks);
 
 document.getElementById("searchButton")
-
-.addEventListener("click",displayBooks);
+    .addEventListener("click", displayBooks);
 
 
 /* START BOOKSTORE */
