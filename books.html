@@ -143,7 +143,80 @@ if(!book.id)return;
 window.location.href = "read.html?id=" + encodeURIComponent(book.id);
 }
 
-async function buyBook(book,button){
+async function buyBook(book, button) {
+  button.disabled = true;
+  button.textContent = "Preparing payment...";
+
+  try {
+    const { data: sessionData, error: sessionError } =
+      await db.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const session = sessionData.session;
+
+    if (!session) {
+      alert("Please sign in to purchase this book.");
+      window.location.href = "account.html";
+      return;
+    }
+
+    const response = await fetch(
+      SUPABASE_URL + "/functions/v1/clever-service",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + session.access_token
+        },
+        body: JSON.stringify({
+          action: "initialize",
+          book_id: book.id
+        })
+      }
+    );
+
+    const responseText = await response.text();
+
+    let result;
+
+    try {
+      result = JSON.parse(responseText);
+    } catch {
+      result = { error: responseText };
+    }
+
+    console.log("AfriSage payment HTTP status:", response.status);
+    console.log("AfriSage payment response:", result);
+
+    if (!response.ok) {
+      throw new Error(
+        "HTTP " + response.status + ": " +
+        (result.error || result.message || "Payment request failed.")
+      );
+    }
+
+    if (!result.authorization_url) {
+      throw new Error(
+        result.error || "No Paystack checkout link was returned."
+      );
+    }
+
+    window.location.href = result.authorization_url;
+
+  } catch (error) {
+    console.error("AFRISAGE PAYMENT ERROR:", error);
+
+    alert(
+      "AFRISAGE PAYMENT ERROR\n\n" +
+      (error.message || "Unexpected error.")
+    );
+
+    button.disabled = false;
+    button.textContent = "Buy Now";
+  }
+}
 
 button.disabled = true;
 button.textContent = "Preparing payment...";
