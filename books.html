@@ -342,9 +342,11 @@ button.textContent = "Preparing payment...";
 const {data:{session},error:sessionError} =
 await db.auth.getSession();
 
-if(sessionError || !session){
-alert("Please sign in to purchase this book.");
-window.location.href = "account.html";
+if(error){
+console.error("Payment connection error:", error);
+alert("Payment error: " + error.message);
+button.disabled = false;
+button.textContent = "Buy Now";
 return;
 }
 
