@@ -482,73 +482,114 @@ result = JSON.parse(responseText);
 result = {error:responseText};
 
 }
+/* PAYMENT CONNECTION */
 
-console.log("Payment HTTP status:",response.status);
+async function buyBook(book, button) {
 
-console.log("Payment response:",result);
+    button.disabled = true;
+    button.textContent = "Preparing payment...";
 
+    try {
+    const { data: sessionData, error: sessionError } =
+            await db.auth.getSession();
 
-/* DISPLAY ACTUAL SERVER ERROR */
+        if (sessionError) throw sessionError;
 
-if(!response.ok){
+        let session = sessionData.session;
 
-throw new Error(
+        if (!session) {
+            alert("Please sign in to purchase this book.");
+            window.location.href = "account.html";
+            return;
+        }
 
-"HTTP " + response.status + ": " +
+        if (
+            session.expires_at &&
+            Date.now() >= session.expires_at * 1000 - 30000
+        ) {
 
-(
-result.error ||
-result.message ||
-responseText ||
-"Payment server rejected the request."
-)
+            const { data: refreshData, error: refreshError } =
+                await db.auth.refreshSession();
 
-);
+            if (refreshError) throw refreshError;
 
-}
+            session = refreshData.session;
 
+            if (!session) {
+                throw new Error(
+                    "Your login session has expired. Please sign in again."
+                );
+            }
+        }
 
-/* CHECK CHECKOUT LINK */
+        const endpoint =
+            SUPABASE_URL + "/functions/v1/" + PAYMENT_FUNCTION;
 
-if(!result.authorization_url){
+        const response = await fetch(endpoint, {
 
-throw new Error(
+            method: "POST",
 
-result.error ||
-"Payment checkout link was not returned."
+            headers: {
+                "Content-Type": "application/json",
+                "apikey": SUPABASE_KEY,
+                "Authorization": "Bearer " + session.access_token
+            },
 
-);
+            body: JSON.stringify({
+                action: "initialize",
+                book_id: book.id
+            })
 
-}
+        });
 
+        const responseText = await response.text();
 
-/* REDIRECT TO PAYSTACK */
+        let result;
 
-window.location.href = result.authorization_url;
+        try {
+            result = JSON.parse(responseText);
+        } catch {
+            result = { error: responseText };
+        }
 
+        console.log("Payment HTTP status:", response.status);
+        console.log("Payment response:", result);
 
-}catch(error){
+        if (!response.ok) {
+            throw new Error(
+                "HTTP " + response.status + ": " +
+                (
+                    result.error ||
+                    result.message ||
+                    responseText ||
+                    "Payment server rejected the request."
+                )
+            );
+        }
 
-console.error("AFRISAGE PAYMENT ERROR:",error);
+        if (!result.authorization_url) {
+            throw new Error(
+                result.error ||
+                "Payment checkout link was not returned."
+            );
+        }
 
-alert(
+        window.location.href = result.authorization_url;
 
-"AFRISAGE PAYMENT ERROR\n\n" +
+    } catch (error) {
 
-(error.message || "Unexpected error.")
+        console.error("AFRISAGE PAYMENT ERROR:", error);
 
-);
+        alert(
+            "AFRISAGE PAYMENT ERROR\n\n" +
+            (error.message || "Unexpected error.")
+        );
 
-button.disabled = false;
+        button.disabled = false;
+        button.textContent = "Buy Now";
 
-button.textContent = "Buy Now";
-
-}
-
-}
-
-
-/* CREATE BOOK CARD */
+    }
+  /* CREATE BOOK CARD */
 
 function createCard(book){
 
